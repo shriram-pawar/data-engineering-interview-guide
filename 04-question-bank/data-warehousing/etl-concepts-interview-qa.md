@@ -6,27 +6,13 @@
 
 ### Q1: What's the difference between ETL and ELT, and why has ELT become more common?
 
-**Answer:**
-**ETL** (Extract, Transform, Load): data is transformed in a separate processing engine *before* loading into the target warehouse. **ELT** (Extract, Load, Transform): raw data is loaded first, and transformation happens *inside* the target system (e.g., BigQuery/Snowflake SQL) afterward. ELT became more common because modern cloud warehouses have cheap, elastic, highly parallel compute — it's often simpler and faster to push transformation logic into SQL running on the warehouse than to maintain a separate transformation cluster, and it keeps raw data available for reprocessing if transformation logic changes.
-
-**Follow-ups:**
-- When is ETL still the better choice?
-- What role does dbt play in ELT?
-
-**Difficulty:** Easy
+**Moved:** this question was asked in real interviews, so its answer now lives in [`real-world-asked/data-warehousing.md`](../real-world-asked/data-warehousing.md).
 
 ---
 
 ### Q2: What is data modeling, and what's the difference between a fact table and a dimension table?
 
-**Answer:**
-Data modeling is designing how data is structured for storage/querying. In dimensional modeling: a **fact table** holds measurable, quantitative events (order amount, click count) at a specific grain, with foreign keys to dimensions. A **dimension table** holds descriptive context (customer attributes, product attributes, date attributes) that facts are analyzed by/grouped by. Getting the fact table's **grain** (what one row represents — e.g., "one row per order line item") right up front is the most important early modeling decision.
-
-**Follow-ups:**
-- What's the grain of a fact table?
-- What are additive, semi-additive and non-additive measures?
-
-**Difficulty:** Easy
+**Moved:** this question was asked in real interviews, so its answer now lives in [`real-world-asked/data-warehousing.md`](../real-world-asked/data-warehousing.md).
 
 ---
 
@@ -133,14 +119,7 @@ A systematic way to validate data meets expectations *before* (or as) it flows d
 
 ### Q11: What's the difference between a full load and an incremental (delta) load, and what are the tradeoffs?
 
-**Answer:**
-**Full load**: reprocess/reload the entire source dataset every run — simple, self-healing (naturally corrects any missed updates), but expensive and slow at scale. **Incremental load**: only process what's new/changed since the last run — much cheaper/faster, but more complex to implement correctly (must reliably identify "what changed") and can silently miss data if the change-detection logic has a gap (e.g., a source system backdating an update). A common compromise: incremental loads day-to-day, with a periodic full reconciliation/backfill to catch drift.
-
-**Follow-ups:**
-- How would you periodically reconcile an incremental table?
-- When is a full load acceptable?
-
-**Difficulty:** Easy
+**Moved:** this question was asked in real interviews, so its answer now lives in [`real-world-asked/data-warehousing.md`](../real-world-asked/data-warehousing.md).
 
 ---
 

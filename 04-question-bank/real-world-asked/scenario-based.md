@@ -55,9 +55,33 @@ See [README.md](README.md) for the layout and contributor rules. Fields are left
 
 **Asked:** 
 
+---
+
+### Q3: How do you identify a pipeline failure if it failed at 12 AM and you check it the next morning?
+
+**Answer:**
+1. **Alerting first:** you shouldn't discover it in the morning. Failure callbacks and Cloud Monitoring alerts should already have paged the on-call person or posted to the team channel.
+2. **Find what failed:** in the Airflow UI, the failed DAG run and task, its logs (error message, BigQuery job ID, Dataproc job link), and the try number; then the underlying service logs in Cloud Logging.
+3. **Assess impact:** which tables and partitions are missing or partially loaded, which downstream DAGs and reports depend on them, and whether the SLA is at risk. Tell stakeholders.
+4. **Fix and recover:** correct the cause (data, permissions, quota, code), then **clear and rerun** the failed task and downstream tasks for that logical date. This is safe only if tasks are idempotent.
+5. **Verify** the reloaded data (counts, freshness), and document the root cause and prevention.
+
+**Follow-ups:**
+- What would you change so this is caught at 12:05 AM instead of the next morning?
+- How do you rerun only the failed task and its downstream tasks?
+
+**Difficulty:** Medium
+
+
+**Role:** GCP Data Engineer
+
+**Round:** Round 2
+
+**Asked:** 
+
 ## HCLTech
 
-### Q3: In your project, how were large files ingested, and how was schema evolution handled?
+### Q4: In your project, how were large files ingested, and how was schema evolution handled?
 
 **Answer:**
 Describe your actual setup; a typical strong answer:
@@ -83,7 +107,7 @@ Mention real numbers (file sizes, count per day, runtime).
 
 ---
 
-### Q4: In your last Azure project, how were failures, retries and alerts handled?
+### Q5: In your last Azure project, how were failures, retries and alerts handled?
 
 **Answer:**
 - **Retries:** activity-level retry (count and interval) in ADF for transient errors, Databricks job task retries, and code-level retries with backoff for API calls. Fatal errors (bad data, auth) aren't retried.
@@ -107,7 +131,7 @@ Mention real numbers (file sizes, count per day, runtime).
 
 ## JPMorgan
 
-### Q5: How do you handle NULL records in a pipeline?
+### Q6: How do you handle NULL records in a pipeline?
 
 **Answer:**
 Decide **per column** what NULL means, then handle it explicitly:
@@ -132,7 +156,7 @@ Decide **per column** what NULL means, then handle it explicitly:
 
 ---
 
-### Q6: How would you load only new and changed data instead of reloading everything each run?
+### Q7: How would you load only new and changed data instead of reloading everything each run?
 
 **Answer:**
 Common approaches:
@@ -155,7 +179,7 @@ Common approaches:
 
 ---
 
-### Q7: A daily job dies partway through. How do you make reruns safe, duplicate-free and alerted?
+### Q8: A daily job dies partway through. How do you make reruns safe, duplicate-free and alerted?
 
 **Answer:**
 **Design for idempotency** so "just rerun it" is always safe:
@@ -181,7 +205,7 @@ Common approaches:
 
 ## Persistent Systems
 
-### Q8: How would you make PDFs and images that land in your pipeline searchable and queryable?
+### Q9: How would you make PDFs and images that land in your pipeline searchable and queryable?
 
 **Answer:**
 1. **Land the binaries** in object storage (ADLS or Cloud Storage) with metadata: source, upload time, hash for deduplication.
@@ -208,7 +232,7 @@ Common approaches:
 
 ---
 
-### Q9: A pipeline spans AWS and Azure. How do you give it secure, low-cost access to data in both?
+### Q10: A pipeline spans AWS and Azure. How do you give it secure, low-cost access to data in both?
 
 **Answer:**
 - **Minimize data movement:** process data where it lives (compute in each cloud), and move only curated or aggregated results; **egress fees** are often the biggest cost.
@@ -233,7 +257,7 @@ Common approaches:
 
 ## TEKsystems
 
-### Q10: Walk through the architecture of a recent data pipeline, from source to target. What challenges did you face?
+### Q11: Walk through the architecture of a recent data pipeline, from source to target. What challenges did you face?
 
 **Also asked at:** Deloitte, Wipro
 

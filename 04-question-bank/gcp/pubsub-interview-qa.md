@@ -6,27 +6,7 @@
 
 ### Q1: What is Pub/Sub, and what are its main components?
 
-**Answer:**
-Pub/Sub is Google Cloud's fully managed, asynchronous messaging service. Producers and consumers are **decoupled**: they don't need to know about each other or be online at the same time.
-
-```mermaid
-flowchart LR
-    P1[Publisher] --> T[Topic]
-    P2[Publisher] --> T
-    T --> S1[Subscription A] --> C1[Subscriber: Dataflow]
-    T --> S2[Subscription B] --> C2[Subscriber: Cloud Run]
-```
-
-- **Publisher:** sends messages to a topic.
-- **Topic:** a named channel that receives messages.
-- **Subscription:** a named stream of messages from one topic to a consumer. **Each subscription gets its own copy** of every message.
-- **Subscriber:** reads messages from a subscription and acknowledges them.
-
-**Follow-ups:**
-- How do you fan out the same events to two independent consumers?
-- How does Pub/Sub compare with Kafka?
-
-**Difficulty:** Easy
+**Moved:** this question was asked in real interviews, so its answer now lives in [`real-world-asked/gcp.md`](../real-world-asked/gcp.md).
 
 ---
 

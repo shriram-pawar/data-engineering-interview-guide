@@ -250,11 +250,39 @@ def dedupe(items):
 
 **Asked:** 
 
+---
+
+### Q9: What is the default broadcast join threshold in Spark?
+
+**Answer:**
+**10 MB.** `spark.sql.autoBroadcastJoinThreshold` defaults to `10485760` bytes: if Spark estimates one side of a join is smaller than that, it broadcasts it automatically. Setting it to `-1` disables automatic broadcasting.
+
+```python
+spark.conf.set("spark.sql.autoBroadcastJoinThreshold", 50 * 1024 * 1024)   # raise to 50 MB
+from pyspark.sql.functions import broadcast
+fact.join(broadcast(dim), "dim_id")                                          # force it with a hint
+```
+
+Notes: the decision uses Spark's **size estimate**, which can be wrong after filters or without statistics. **AQE** can switch a sort-merge join to a broadcast join at runtime once real sizes are known (`spark.sql.adaptive.autoBroadcastJoinThreshold`). On Databricks, defaults can differ by runtime. Don't raise it too far: a broadcast table must fit in driver and executor memory.
+
+**Follow-ups:**
+- What happens if a 'small' table is actually several GB when broadcast?
+- How does AQE change join strategies at runtime?
+
+**Difficulty:** Easy
+
+
+**Role:** GCP Data Engineer
+
+**Round:** Round 2
+
+**Asked:** 
+
 ## HCLTech
 
-### Q9: Which Spark optimization techniques have you used, and what other techniques do you know?
+### Q10: Which Spark optimization techniques have you used, and what other techniques do you know?
 
-**Also asked at:** JPMorgan, Persistent Systems, Wipro
+**Also asked at:** Deloitte, JPMorgan, Persistent Systems, TEKsystems, Wipro
 
 **Answer:**
 1. Check the Spark UI for skewed/straggler tasks and excessive spill to disk.
@@ -280,7 +308,9 @@ def dedupe(items):
 
 ---
 
-### Q10: How do you use the Spark UI (spills and shuffle sizes) to debug a slow job?
+### Q11: How do you use the Spark UI (spills and shuffle sizes) to debug a slow job?
+
+**Also asked at:** Deloitte
 
 **Answer:**
 Open the slow stage in the **Spark UI → Stages** tab and read:
@@ -307,7 +337,7 @@ Then change one thing at a time and compare the stage metrics again.
 
 ---
 
-### Q11: Walk through what Spark does internally when you call df.groupBy("city").count().show().
+### Q12: Walk through what Spark does internally when you call df.groupBy("city").count().show().
 
 **Answer:**
 `df.groupBy("city").count().show()`:
@@ -335,7 +365,9 @@ You can see all of this with `df.groupBy("city").count().explain()`.
 
 ## JPMorgan
 
-### Q12: What's the difference between repartition() and coalesce() in Spark?
+### Q13: What's the difference between repartition() and coalesce() in Spark?
+
+**Also asked at:** TEKsystems
 
 **Answer:**
 A partition is a chunk of a DataFrame processed by a single task on a single executor core. Both change the number of partitions, but:
@@ -362,9 +394,9 @@ df.coalesce(10).write.parquet(path)  # cheaper reduction before writing
 
 ---
 
-### Q13: Why is Spark lazily evaluated, and what are the benefits in practice?
+### Q14: Why is Spark lazily evaluated, and what are the benefits in practice?
 
-**Also asked at:** Wipro
+**Also asked at:** TEKsystems, Wipro
 
 **Answer:**
 Transformations (`select`, `filter`, `join`, `withColumn`, ...) don't execute immediately — Spark just builds up a logical plan (a DAG). Nothing actually runs until an **action** (`show`, `count`, `collect`, `write`) triggers execution. This lets Catalyst optimize the *entire* chain of transformations together (predicate pushdown, column pruning, etc.) instead of executing each step naively.
@@ -384,7 +416,7 @@ Transformations (`select`, `filter`, `join`, `withColumn`, ...) don't execute im
 
 ## Persistent Systems
 
-### Q14: How do you parse and flatten a nested JSON file in PySpark?
+### Q15: How do you parse and flatten a nested JSON file in PySpark?
 
 **Answer:**
 Read with the JSON reader (`multiLine` for pretty-printed files), then **flatten structs** with dot notation and **explode arrays**:
@@ -421,7 +453,7 @@ For deep or changing structures, write a small recursive helper that walks `df.s
 
 ---
 
-### Q15: Narrow vs wide transformations in Spark: what's the difference? Give examples of each.
+### Q16: Narrow vs wide transformations in Spark: what's the difference? Give examples of each.
 
 **Answer:**
 - **Narrow:** each output partition depends on **one** input partition, so there's no data movement. Examples: `select`, `filter`, `withColumn`, `map`, `union`. Spark pipelines consecutive narrow transformations into one stage.
@@ -444,7 +476,7 @@ Wide transformations create **stage boundaries** and are usually the most expens
 
 ## TEKsystems
 
-### Q16: Write a Python snippet to read a CSV file and load it into BigQuery.
+### Q17: Write a Python snippet to read a CSV file and load it into BigQuery.
 
 **Answer:**
 Use the BigQuery client's **load job** (not row-by-row inserts). It reads the file directly, is free, and handles large files:
@@ -491,7 +523,7 @@ Explicit schemas avoid wrong type guesses; for files already in Cloud Storage, `
 
 ---
 
-### Q17: Why is loading a large CSV directly through Pandas not recommended?
+### Q18: Why is loading a large CSV directly through Pandas not recommended?
 
 **Answer:**
 - **Memory:** pandas loads the whole file into RAM, often 5–10× the file size once parsed, so a multi-GB CSV can crash the worker (e.g. a Composer worker).
@@ -516,7 +548,7 @@ Better: upload the file to Cloud Storage and run a load job (or `bq load`). If t
 
 ---
 
-### Q18: How would you identify and remove duplicate records in PySpark?
+### Q19: How would you identify and remove duplicate records in PySpark?
 
 **Also asked at:** JPMorgan
 
@@ -553,7 +585,7 @@ dupes = df.groupBy("customer_id", "order_id").count().filter("count > 1")
 
 ---
 
-### Q19: How would you use window functions to retain the latest record?
+### Q20: How would you use window functions to retain the latest record?
 
 **Answer:**
 Rank rows per key by recency and keep rank 1:
@@ -583,9 +615,30 @@ Use `row_number` (not `rank`) to guarantee exactly one row per key, and add a ti
 
 **Asked:** 
 
+---
+
+### Q21: What is the difference between transformation and action in PySpark?
+
+**Answer:**
+- **Transformations** (lazy, return a new DataFrame/RDD): `select`, `filter`/`where`, `groupBy`, `join`, `withColumn`, `orderBy`, `distinct`, `union`.
+- **Actions** (trigger execution, return a value or write output): `show`, `count`, `collect`, `take`, `write.parquet(...)`, `foreach`.
+
+**Follow-ups:**
+- What's the difference between narrow and wide transformations?
+- Is `count()` always expensive?
+
+**Difficulty:** Easy
+
+
+**Role:** GCP Data Engineer
+
+**Round:** Technical evaluation
+
+**Asked:** 
+
 ## Wipro
 
-### Q20: What are the persistence (storage) levels in Spark, and when would you use each?
+### Q22: What are the persistence (storage) levels in Spark, and when would you use each?
 
 **Answer:**
 Storage levels control **where** cached partitions live and whether they're **serialized** or **replicated**:
@@ -622,7 +675,7 @@ Only cache data that's **reused** several times, and check the Storage tab in th
 
 ---
 
-### Q21: What is the Catalyst optimizer, and how does Spark SQL process a query from parsing to execution?
+### Q23: What is the Catalyst optimizer, and how does Spark SQL process a query from parsing to execution?
 
 **Answer:**
 **Spark SQL's path from query to execution** (for both SQL and DataFrame code):
@@ -650,7 +703,9 @@ Only cache data that's **reused** several times, and check the Storage tab in th
 
 ---
 
-### Q22: What are the different join strategies in Spark, and what happens under the hood for each?
+### Q24: What are the different join strategies in Spark, and what happens under the hood for each?
+
+**Also asked at:** Deloitte, TEKsystems
 
 **Answer:**
 | Strategy | How it works | When Spark chooses it |

@@ -943,9 +943,169 @@ With many tracked columns, compare a hash of them (`FARM_FINGERPRINT(...)`) inst
 
 **Asked:** 
 
+---
+
+### Q25: What is the difference between GROUP BY and OVER() clause?
+
+**Answer:**
+```mermaid
+flowchart TD
+    SQL[SQL commands] --> DDL[DDL: define structure]
+    SQL --> DML[DML: change data]
+    SQL --> DQL[DQL: query data]
+    SQL --> DCL[DCL: control access]
+    SQL --> TCL[TCL: manage transactions]
+    DDL --> d1[CREATE, ALTER, DROP, TRUNCATE, RENAME]
+    DML --> m1[INSERT, UPDATE, DELETE, MERGE]
+    DQL --> q1[SELECT]
+    DCL --> c1[GRANT, REVOKE]
+    TCL --> t1[COMMIT, ROLLBACK, SAVEPOINT]
+```
+
+Points interviewers like: `TRUNCATE` is DDL (it removes all rows quickly, usually can't be filtered, and in many databases can't be rolled back), whereas `DELETE` is DML (row-by-row, filterable, transactional). In BigQuery, access is granted through IAM, although `GRANT` / `REVOKE` statements exist for datasets, tables and views; multi-statement transactions use `BEGIN TRANSACTION ... COMMIT`.
+
+**Follow-ups:**
+- What's the difference between `DELETE`, `TRUNCATE` and `DROP`?
+- Is `SELECT ... INTO` / `CREATE TABLE AS SELECT` DDL or DML?
+
+**Difficulty:** Easy
+
+
+**Role:** GCP Data Engineer
+
+**Round:** Technical evaluation
+
+**Asked:** 
+
+---
+
+### Q26: How does a window get created?
+
+**Answer:**
+A window is the set of rows a window function looks at for the current row. It's defined by the `OVER()` clause in three parts:
+1. **`PARTITION BY`**: splits rows into independent groups (e.g. per department). Without it, the whole result set is one partition.
+2. **`ORDER BY`**: orders rows inside each partition; needed for rankings, running totals, `LAG` / `LEAD`.
+3. **Frame (`ROWS` / `RANGE BETWEEN …`)**: which rows relative to the current one are included, e.g. `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` for a 3-row moving average.
+
+```sql
+SELECT employee_name, department, salary,
+       AVG(salary) OVER (PARTITION BY department)                                   AS dept_avg,
+       SUM(salary) OVER (PARTITION BY department ORDER BY hire_date
+                         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)          AS running_total
+FROM employees;
+```
+
+Default frame: with `ORDER BY` and no frame, it's `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`; without `ORDER BY`, it's the whole partition. Window functions run after `WHERE`, `GROUP BY` and `HAVING`, which is why you filter on them with `QUALIFY` or a subquery.
+
+**Follow-ups:**
+- Why can't you use a window function in a `WHERE` clause?
+- What's the default frame when `ORDER BY` is present?
+
+**Difficulty:** Medium
+
+
+**Role:** GCP Data Engineer
+
+**Round:** Technical evaluation
+
+**Asked:** 
+
+---
+
+### Q27: How to find the second-highest salary?
+
+**Answer:**
+Use `DENSE_RANK()` so duplicate salaries don't hide the second-highest distinct value. A worked example with expected output is in the FreshCart set ([Q3](../sql/sql-coding-questions.md)).
+
+```sql
+-- Standard SQL (tested on DuckDB)
+SELECT DISTINCT salary AS second_highest_salary
+FROM (
+  SELECT salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS rnk
+  FROM employees
+) t
+WHERE rnk = 2;
+```
+Other ways: `SELECT MAX(salary) FROM employees WHERE salary < (SELECT MAX(salary) FROM employees)`, or `ORDER BY salary DESC LIMIT 1 OFFSET 1` on distinct salaries. `ROW_NUMBER()` would wrongly return 300 here, because two people share the top salary. Per department, add `PARTITION BY department`.
+
+**BigQuery version:**
+```sql
+SELECT salary AS second_highest_salary
+FROM `mydataset.employees`
+WHERE TRUE
+QUALIFY DENSE_RANK() OVER (ORDER BY salary DESC) = 2
+LIMIT 1;
+```
+
+**Follow-ups:**
+- How do you return NULL when there's no second-highest salary?
+- How would you get the Nth highest salary per department?
+
+**Difficulty:** Easy
+
+
+**Role:** GCP Data Engineer
+
+**Round:** Technical evaluation
+
+**Asked:** 
+
+---
+
+### Q28: What is the difference between ROW_NUMBER(), RANK() and DENSE_RANK()?
+
+**Answer:**
+- `ROW_NUMBER()`: unique sequential number, arbitrary tie-break.
+- `RANK()`: ties share a rank, next rank skips (1,1,3).
+- `DENSE_RANK()`: ties share a rank, no skip (1,1,2).
+- `NTILE(n)`: divides rows into `n` roughly equal buckets — useful for percentile-style bucketing (e.g., quartiles of customers by spend).
+
+**Follow-ups:**
+- Write a query for the top 3 salaries per department with ties.
+- How does `NTILE` handle uneven buckets?
+
+**Difficulty:** Easy
+
+
+**Role:** GCP Data Engineer
+
+**Round:** Technical evaluation
+
+**Asked:** 
+
+---
+
+### Q29: What are ROWS and RANGE in window functions?
+
+**Answer:**
+Both define the window **frame**, but they count differently. **`ROWS`** counts physical rows, while **`RANGE`** works on the **values** of the `ORDER BY` column, so rows with the same value (peers) are always included together:
+
+```sql
+-- Standard SQL (tested on DuckDB)
+SELECT d, amount,
+       SUM(amount) OVER (ORDER BY d ROWS  BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS rows_total,
+       SUM(amount) OVER (ORDER BY d RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS range_total
+FROM daily
+ORDER BY d, amount;
+```
+On 2 January, `ROWS` gives 30 then 60 (one row at a time), while `RANGE` gives 60 for both rows because they're peers. `RANGE` also supports value offsets, such as `RANGE BETWEEN INTERVAL 6 DAY PRECEDING AND CURRENT ROW` for a true 7-day window over dates with gaps (BigQuery requires a numeric `ORDER BY` for range offsets, e.g. `UNIX_DATE(d)`). The default frame with `ORDER BY` is `RANGE`, which surprises people when dates repeat.
+
+**Follow-ups:**
+- Which frame would you use for a 7-day moving average when some days are missing?
+- Why can the default frame give unexpected running totals?
+
+**Difficulty:** Medium
+
+
+**Role:** GCP Data Engineer
+
+**Round:** Technical evaluation
+
+**Asked:** 
+
 ## Wipro
 
-### Q25: Rank employees using a CTE and `RANK()`, then join the result to the department table.
+### Q30: Rank employees using a CTE and `RANK()`, then join the result to the department table.
 
 **Answer:**
 Rank inside a CTE, then join for department names and filter on the rank:
@@ -980,7 +1140,7 @@ ORDER BY d.dept_name, r.salary_rank, r.name;
 
 ---
 
-### Q26: How would you use joins to reconcile row counts between two tables and spot mismatches?
+### Q31: How would you use joins to reconcile row counts between two tables and spot mismatches?
 
 **Answer:**
 Count rows on each side and use joins to classify rows: matched (inner), only in A (left join with no match), only in B (right join with no match):

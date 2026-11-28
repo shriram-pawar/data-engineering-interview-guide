@@ -137,6 +137,8 @@ Also check for platform incidents (Azure Service Health) and whether a data flow
 
 ### Q6: Where and how should a production data pipeline keep its secrets?
 
+**Also asked at:** TEKsystems
+
 **Answer:**
 - **Store secrets in a vault:** **Azure Key Vault** (or GCP Secret Manager / AWS Secrets Manager), never in code, notebooks, pipeline JSON or Git.
 - **Avoid secrets entirely where possible:** use **managed identities** (ADF, Databricks Unity Catalog storage credentials, Azure Functions) or workload identity, so there's no password to store.

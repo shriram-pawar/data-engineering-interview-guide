@@ -46,17 +46,7 @@ FROM orders;
 
 ### Q4: What's the difference between `RANK()`, `DENSE_RANK()`, `ROW_NUMBER()`, and `NTILE()`?
 
-**Answer:**
-- `ROW_NUMBER()`: unique sequential number, arbitrary tie-break.
-- `RANK()`: ties share a rank, next rank skips (1,1,3).
-- `DENSE_RANK()`: ties share a rank, no skip (1,1,2).
-- `NTILE(n)`: divides rows into `n` roughly equal buckets — useful for percentile-style bucketing (e.g., quartiles of customers by spend).
-
-**Follow-ups:**
-- Write a query for the top 3 salaries per department with ties.
-- How does `NTILE` handle uneven buckets?
-
-**Difficulty:** Easy
+**Moved:** this question was asked in real interviews, so its answer now lives in [`real-world-asked/sql.md`](../real-world-asked/sql.md).
 
 ---
 
@@ -306,28 +296,7 @@ The optimizer relies on statistics (row counts, value distribution/histograms, c
 
 ### Q21: What are the categories of SQL commands?
 
-**Answer:**
-```mermaid
-flowchart TD
-    SQL[SQL commands] --> DDL[DDL: define structure]
-    SQL --> DML[DML: change data]
-    SQL --> DQL[DQL: query data]
-    SQL --> DCL[DCL: control access]
-    SQL --> TCL[TCL: manage transactions]
-    DDL --> d1[CREATE, ALTER, DROP, TRUNCATE, RENAME]
-    DML --> m1[INSERT, UPDATE, DELETE, MERGE]
-    DQL --> q1[SELECT]
-    DCL --> c1[GRANT, REVOKE]
-    TCL --> t1[COMMIT, ROLLBACK, SAVEPOINT]
-```
-
-Points interviewers like: `TRUNCATE` is DDL (it removes all rows quickly, usually can't be filtered, and in many databases can't be rolled back), whereas `DELETE` is DML (row-by-row, filterable, transactional). In BigQuery, access is granted through IAM, although `GRANT` / `REVOKE` statements exist for datasets, tables and views; multi-statement transactions use `BEGIN TRANSACTION ... COMMIT`.
-
-**Follow-ups:**
-- What's the difference between `DELETE`, `TRUNCATE` and `DROP`?
-- Is `SELECT ... INTO` / `CREATE TABLE AS SELECT` DDL or DML?
-
-**Difficulty:** Easy
+**Moved:** this question was asked in real interviews, so its answer now lives in [`real-world-asked/sql.md`](../real-world-asked/sql.md).
 
 ---
 

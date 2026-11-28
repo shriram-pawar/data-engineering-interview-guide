@@ -28,15 +28,7 @@ In practice: prefer DataFrames/Spark SQL; drop to RDDs only for fine-grained con
 
 ### Q3: Transformations vs actions — give examples of each.
 
-**Answer:**
-- **Transformations** (lazy, return a new DataFrame/RDD): `select`, `filter`/`where`, `groupBy`, `join`, `withColumn`, `orderBy`, `distinct`, `union`.
-- **Actions** (trigger execution, return a value or write output): `show`, `count`, `collect`, `take`, `write.parquet(...)`, `foreach`.
-
-**Follow-ups:**
-- What's the difference between narrow and wide transformations?
-- Is `count()` always expensive?
-
-**Difficulty:** Easy
+**Moved:** this question was asked in real interviews, so its answer now lives in [`real-world-asked/python-pyspark.md`](../real-world-asked/python-pyspark.md).
 
 ---
 
