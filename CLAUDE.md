@@ -20,7 +20,7 @@ Project rules for working in this repo.
 
 ## Git workflow
 
-- **Never push to `main`.** Always work on a `feature/<topic>` or `fix/<topic>` branch created from `main`, then open a PR.
+- **Never push to `main`.** Always work on a `feature/<topic>`, `fix/<topic>` or `chore/<topic>` branch created from `main`, then open a PR. Use `chore/` for maintenance that isn't content or a fix (tooling, config, repo housekeeping).
 - `main` is protected: it requires a PR, 1 approval and Code Owner review.
 
 ## Original content only
