@@ -2,6 +2,8 @@
 
 Try each problem yourself before checking `coding-solutions.md`. Every solution has been executed and verified.
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/shriram-pawar/data-engineering-interview-guide/blob/main/07-practice-environments/notebooks/python-practice.ipynb) Run these problems with automatic answer checks ([setup guide](../../07-practice-environments/python-colab.md)).
+
 ---
 
 ### P1. Deduplicate a list of records by key, keeping the most recently updated version
