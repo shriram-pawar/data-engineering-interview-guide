@@ -2,6 +2,8 @@
 
 Try each problem yourself before checking `coding-solutions.md`. Every solution has been executed against real PySpark (local mode) and verified.
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/shriram-pawar/data-engineering-interview-guide/blob/main/07-practice-environments/notebooks/pyspark-practice.ipynb) Run these problems with automatic answer checks, in Colab or Databricks Free Edition ([setup guide](../../07-practice-environments/pyspark.md)).
+
 **Setup used across problems** (create once at the top of your practice session):
 ```python
 from pyspark.sql import SparkSession

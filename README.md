@@ -12,13 +12,14 @@ A structured, community-maintained guide for preparing for **Data Engineering** 
 | [`04-question-bank/`](04-question-bank/) | Interview questions with answers, follow-ups, and difficulty levels, including [real-world asked questions](04-question-bank/real-world-asked/) |
 | [`05-system-design/`](05-system-design/) | Case studies with architecture diagrams, plus a design-doc template |
 | [`06-cheat-sheets/`](06-cheat-sheets/) | One-page quick references for last-minute revision |
+| [`07-practice-environments/`](07-practice-environments/) | Free places to run this repo's code (DuckDB, BigQuery sandbox, Colab, Databricks Free Edition, local Airflow), with setup guides |
 | [`assets/images/`](assets/images/) | Shared images and diagrams |
 
 ## How to Use
 
 1. Start with **01-theory** to build fundamentals.
 2. Go deeper into your target stack in **02-cloud-platforms**.
-3. Practice with **03-code** and drill using **04-question-bank**.
+3. Practice with **03-code** and drill using **04-question-bank**. To run the code for free, see **[07-practice-environments](07-practice-environments/)**.
 4. Prepare for design rounds with **05-system-design**.
 5. Revise with **06-cheat-sheets** before the interview.
 
