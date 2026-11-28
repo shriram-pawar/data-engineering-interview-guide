@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock Interview · Data Engineering Interview Guide</title>
+<meta name="description" content="Generate a mock data engineering interview from the Data Engineering Interview Guide question bank and run it in Claude or ChatGPT.">
+<style>
+  :root {
+    --bg: #f7f7f5; --panel: #ffffff; --text: #1d1d1f; --muted: #5f6368; --border: #dcdcd8;
+    --accent: #1a5fb4; --accent-text: #ffffff; --chip: #eef3fb; --warn-bg: #fff6e0; --warn-text: #6b4a00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141416; --panel: #1e1f22; --text: #e8e8ea; --muted: #a3a6ad; --border: #34363b;
+      --accent: #78aeed; --accent-text: #0b1a2e; --chip: #24324a; --warn-bg: #3a2f12; --warn-text: #f3d48a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 40px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  h2 { font-size: 1.1rem; margin: 0 0 12px; }
+  p.lead { color: var(--muted); margin: 0 0 20px; }
+  section { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  label { font-weight: 600; display: block; margin-bottom: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+  select, textarea { width: 100%; font: inherit; color: var(--text); background: var(--bg);
+                     border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+  .skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px 12px; margin-top: 8px; }
+  .skills label, .check { font-weight: 400; display: flex; align-items: center; gap: 8px; margin: 0; cursor: pointer; }
+  .skills .count { color: var(--muted); font-size: .85rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .hint { color: var(--muted); font-size: .9rem; margin: 6px 0 0; }
+  button { font: inherit; font-weight: 600; border-radius: 8px; padding: 9px 14px; cursor: pointer;
+           border: 1px solid var(--border); background: var(--panel); color: var(--text); }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  button.small { padding: 4px 10px; font-size: .85rem; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  ol.qlist { padding-left: 1.4rem; margin: 0 0 12px; }
+  ol.qlist li { margin-bottom: 6px; }
+  .tag { display: inline-block; font-size: .78rem; background: var(--chip); border-radius: 999px; padding: 1px 8px; margin-right: 6px; }
+  .note { background: var(--warn-bg); color: var(--warn-text); border-radius: 8px; padding: 10px 12px; font-size: .92rem; }
+  textarea { min-height: 220px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--border); }
+  th:not(:first-child), td:not(:first-child) { text-align: right; }
+  details summary { cursor: pointer; font-weight: 600; }
+  .hidden { display: none; }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 16px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Mock Interview</h1>
+  <p class="lead">Pick your experience and skills, generate a set of questions from the
+    <a href="https://github.com/shriram-pawar/data-engineering-interview-guide">Data Engineering Interview Guide</a>,
+    then run the interview with an AI interviewer in Claude or ChatGPT.</p>
+
+  <section>
+    <h2>1. Set up the interview</h2>
+    <div class="grid">
+      <div>
+        <label for="experience">Experience level</label>
+        <select id="experience">
+          <option value="0-2">0–2 years</option>
+          <option value="3-5" selected>3–5 years</option>
+          <option value="6-9">6–9 years</option>
+          <option value="10+">10+ years</option>
+        </select>
+        <p class="hint" id="mixHint"></p>
+      </div>
+      <div>
+        <label for="difficulty">Difficulty (optional override)</label>
+        <select id="difficulty">
+          <option value="auto" selected>Match experience level</option>
+          <option value="easy">Easy only</option>
+          <option value="intermediate">Intermediate only</option>
+          <option value="hard">Hard only</option>
+          <option value="mixed">Mixed (all levels)</option>
+        </select>
+      </div>
+      <div>
+        <label for="count">Number of questions</label>
+        <select id="count"></select>
+      </div>
+    </div>
+
+    <div style="margin-top:16px">
+      <div class="row">
+        <label style="margin:0">Skills</label>
+        <button type="button" class="small" id="selectAll">Select all</button>
+        <button type="button" class="small" id="clearAll">Clear</button>
+      </div>
+      <div class="skills" id="skills"><p class="hint">Loading questions…</p></div>
+    </div>
+
+    <div class="grid" style="margin-top:16px">
+      <div>
+        <label class="check"><input type="checkbox" id="realWorld"> Real-world-asked questions only</label>
+        <p class="hint">Questions people were actually asked in interviews.</p>
+      </div>
+      <div>
+        <label for="company">Company</label>
+        <select id="company"><option value="">Any company</option></select>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:16px">
+      <button type="button" class="primary" id="generate" disabled>Generate interview</button>
+      <span class="hint" id="poolInfo"></span>
+    </div>
+  </section>
+
+  <section id="result" class="hidden">
+    <h2>2. Your questions</h2>
+    <ol class="qlist" id="qlist"></ol>
+    <p class="hint" id="shortfall"></p>
+
+    <h2 style="margin-top:16px">3. Start the interview</h2>
+    <div class="row">
+      <button type="button" class="primary" id="openClaude">Open in Claude</button>
+      <button type="button" class="primary" id="openChatGPT">Open in ChatGPT</button>
+      <button type="button" id="copy">Copy prompt</button>
+      <span class="hint" id="copyStatus" aria-live="polite"></span>
+    </div>
+    <p class="note" id="tooLong" style="margin-top:10px" hidden>
+      This prompt is too long to open through a link. Use <strong>Copy prompt</strong> and paste it into a new chat.
+    </p>
+    <p class="hint">You may need to log in first. In Claude, the prompt may appear in the message box without being sent: press <strong>Enter</strong> to start.</p>
+    <details style="margin-top:10px">
+      <summary>Show the full prompt</summary>
+      <textarea id="prompt" readonly style="margin-top:8px"></textarea>
+    </details>
+  </section>
+
+  <section>
+    <details>
+      <summary>Question bank coverage</summary>
+      <p class="hint" id="generated"></p>
+      <div style="overflow-x:auto"><table id="coverage"></table></div>
+    </details>
+  </section>
+</main>
+<footer>© 2026 Shriram Pawar. All rights reserved.</footer>
+
+<script>
+(() => {
+  "use strict";
+  const MAX_URL = 7000;   // longer links are often truncated or rejected
+  const LEVELS = ["easy", "intermediate", "hard"];
+  const LEVEL_LABEL = { easy: "Easy", intermediate: "Intermediate", hard: "Hard" };
+  const MIX = {           // share of questions per difficulty for each experience level
+    "0-2": { easy: 0.7, intermediate: 0.3, hard: 0 },
+    "3-5": { easy: 0.2, intermediate: 0.6, hard: 0.2 },
+    "6-9": { easy: 0, intermediate: 0.35, hard: 0.65 },
+    "10+": { easy: 0, intermediate: 0.2, hard: 0.8 },
+  };
+  const OVERRIDE = {
+    easy: { easy: 1, intermediate: 0, hard: 0 },
+    intermediate: { easy: 0, intermediate: 1, hard: 0 },
+    hard: { easy: 0, intermediate: 0, hard: 1 },
+    mixed: { easy: 1 / 3, intermediate: 1 / 3, hard: 1 / 3 },
+  };
+  const MIX_HINT = {
+    "0-2": "Mostly easy, some intermediate.",
+    "3-5": "Mostly intermediate, some easy and hard.",
+    "6-9": "Mostly hard, some intermediate.",
+    "10+": "Mostly hard, plus scenario and system-design questions.",
+  };
+  const SENIOR_SKILL = "Scenario-based";
+
+  const $ = (id) => document.getElementById(id);
+  let DATA = null;
+
+  for (let n = 10; n <= 15; n++) $("count").add(new Option(String(n), String(n), n === 10, n === 10));
+
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  function targets(n, weights) {               // largest-remainder split of n slots across levels
+    const raw = LEVELS.map((l) => ({ l, v: n * (weights[l] || 0) }));
+    const out = Object.fromEntries(raw.map((r) => [r.l, Math.floor(r.v)]));
+    let left = n - Object.values(out).reduce((a, b) => a + b, 0);
+    raw.sort((a, b) => (b.v % 1) - (a.v % 1)).forEach((r) => { if (left > 0 && weights[r.l] > 0) { out[r.l]++; left--; } });
+    return out;
+  }
+
+  function nearestLevels(level) {              // fallback order when a level runs out
+    return { easy: ["easy", "intermediate", "hard"], intermediate: ["intermediate", "hard", "easy"], hard: ["hard", "intermediate", "easy"] }[level];
+  }
+
+  function currentPool() {
+    const company = $("company").value;
+    return DATA.questions.filter((q) =>
+      (!$("realWorld").checked || q.real_world) && (!company || q.company === company));
+  }
+
+  function selectedSkills() {
+    return [...document.querySelectorAll("#skills input:checked")].map((c) => c.value);
+  }
+
+  function pick() {
+    const n = Number($("count").value);
+    const exp = $("experience").value;
+    const diff = $("difficulty").value;
+    const weights = diff === "auto" ? MIX[exp] : OVERRIDE[diff];
+    const pool = currentPool();
+    const skills = selectedSkills();
+    const used = new Set();
+    const chosen = [];
+
+    const takeExact = (skill, level) => {
+      const c = shuffle(pool.filter((q) => !used.has(q.id) && (!skill || q.skill === skill) && q.difficulty === level));
+      if (c.length) { used.add(c[0].id); return c[0]; }
+      return null;
+    };
+    const take = (skill, level) => {
+      for (const l of nearestLevels(level)) { const q = takeExact(skill, l); if (q) return q; }
+      return null;
+    };
+
+    // 10+ years: reserve about a third of the interview for scenario / system-design questions
+    let reserved = 0;
+    if (exp === "10+" && diff === "auto") {
+      const quota = Math.ceil(n * 0.3);
+      for (let i = 0; i < quota; i++) {
+        const q = take(SENIOR_SKILL, i % 3 === 2 ? "intermediate" : "hard");
+        if (q) { chosen.push(q); reserved++; }
+      }
+    }
+
+    const slots = [];
+    const t = targets(n - reserved, weights);
+    LEVELS.forEach((l) => { for (let i = 0; i < t[l]; i++) slots.push(l); });
+    shuffle(slots);
+
+    const order = shuffle([...skills]);
+    let k = 0;
+    for (const level of slots) {
+      let q = null;
+      // Rotate through the selected skills; prefer the target level in any skill before falling back a level
+      for (const l of nearestLevels(level)) {
+        for (let tries = 0; tries < order.length && !q; tries++, k++) q = takeExact(order[k % order.length], l);
+        if (q) break;
+      }
+      if (q) chosen.push(q);
+    }
+    // Fill any remaining slots from the selected skills at any level
+    while (chosen.length < n) {
+      const c = shuffle(pool.filter((q) => !used.has(q.id) && skills.includes(q.skill)));
+      if (!c.length) break;
+      used.add(c[0].id); chosen.push(c[0]);
+    }
+    return shuffle(chosen);
+  }
+
+  function buildPrompt(questions) {
+    const exp = { "0-2": "0–2 years", "3-5": "3–5 years", "6-9": "6–9 years", "10+": "10+ years" }[$("experience").value];
+    const lines = [
+      "You are a senior Data Engineer interviewer running a mock technical interview.",
+      `The candidate has ${exp} of experience. Match your follow-up questions, the depth you expect, and your scoring to that seniority.`,
+      $("experience").value === "10+" ? "For this senior level, push on system design trade-offs, scale, cost, reliability and technical leadership." : "",
+      "",
+      "Rules:",
+      "1. Ask exactly one question at a time, in the order below. Then stop and wait for my answer.",
+      "2. After my answer, ask one relevant follow-up question, and wait for my answer again.",
+      "3. Then score my answer out of 10, with 2–3 lines of feedback (what was good, what was missing), and move on to the next question.",
+      "4. Don't give model answers unless I ask for one.",
+      "5. After the last question, give a summary: the score for each question, an overall score, my strengths, my weak areas, and what to study next.",
+      "",
+      "Questions:",
+      ...questions.map((q, i) => `${i + 1}. [${q.skill} · ${LEVEL_LABEL[q.difficulty]}${q.company ? " · asked at " + q.company : ""}] ${q.question}`),
+      "",
+      "Start now with question 1.",
+    ];
+    return lines.filter((l, i) => !(l === "" && lines[i - 1] === "")).join("\n").replace(/\n{3,}/g, "\n\n");
+  }
+
+  function render(questions) {
+    $("qlist").replaceChildren(...questions.map((q) => {
+      const li = document.createElement("li");
+      const tags = [q.skill, LEVEL_LABEL[q.difficulty]].concat(q.company ? [q.company] : []);
+      tags.forEach((t) => { const s = document.createElement("span"); s.className = "tag"; s.textContent = t; li.append(s); });
+      li.append(document.createTextNode(q.question));
+      return li;
+    }));
+    const n = Number($("count").value);
+    $("shortfall").textContent = questions.length < n
+      ? `Only ${questions.length} matching questions were available for these filters.` : "";
+
+    const prompt = buildPrompt(questions);
+    $("prompt").value = prompt;
+    const enc = encodeURIComponent(prompt);
+    const urls = { claude: "https://claude.ai/new?q=" + enc, chatgpt: "https://chatgpt.com/?q=" + enc };
+    const tooLong = Math.max(urls.claude.length, urls.chatgpt.length) > MAX_URL;
+    $("openClaude").disabled = $("openChatGPT").disabled = tooLong;
+    $("tooLong").hidden = !tooLong;
+    $("openClaude").onclick = () => window.open(urls.claude, "_blank", "noopener");
+    $("openChatGPT").onclick = () => window.open(urls.chatgpt, "_blank", "noopener");
+    $("copyStatus").textContent = "";
+    $("result").classList.remove("hidden");
+    $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  async function copyPrompt() {
+    const text = $("prompt").value;
+    try { await navigator.clipboard.writeText(text); }
+    catch {
+      const ta = document.createElement("textarea"); ta.value = text; document.body.append(ta);
+      ta.select(); document.execCommand("copy"); ta.remove();
+    }
+    $("copyStatus").textContent = "Copied. Paste it into a new chat.";
+  }
+
+  function refresh() {
+    if (!DATA) return;
+    $("mixHint").textContent = $("difficulty").value === "auto" ? MIX_HINT[$("experience").value] : "Using the difficulty override.";
+    const pool = currentPool();
+    const skills = selectedSkills();
+    const available = pool.filter((q) => skills.includes(q.skill)).length;
+    document.querySelectorAll("#skills label").forEach((lab) => {
+      const s = lab.querySelector("input").value;
+      lab.querySelector(".count").textContent = `(${pool.filter((q) => q.skill === s).length})`;
+    });
+    $("poolInfo").textContent = skills.length ? `${available} matching questions` : "Select at least one skill.";
+    $("generate").disabled = !skills.length || !available;
+  }
+
+  function buildCoverage() {
+    const rows = DATA.skills.map((s) => {
+      const qs = DATA.questions.filter((q) => q.skill === s);
+      return [s, ...LEVELS.map((l) => qs.filter((q) => q.difficulty === l).length), qs.length];
+    });
+    const head = `<tr><th>Skill</th>${LEVELS.map((l) => `<th>${LEVEL_LABEL[l]}</th>`).join("")}<th>Total</th></tr>`;
+    $("coverage").innerHTML = head + rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("");
+    $("generated").textContent = `${DATA.count} questions, updated ${DATA.generated.slice(0, 10)}.`;
+  }
+
+  async function init() {
+    try {
+      const res = await fetch("questions.json", { cache: "no-cache" });
+      if (!res.ok) throw new Error(res.status);
+      DATA = await res.json();
+    } catch (e) {
+      $("skills").innerHTML = '<p class="note">Couldn\'t load the question list. If you opened this file directly, serve the folder instead (e.g. <code>python3 -m http.server</code> in <code>docs/</code>).</p>';
+      return;
+    }
+    const skills = DATA.skills.filter((s) => DATA.questions.some((q) => q.skill === s));   // hide empty skills
+    $("skills").replaceChildren(...skills.map((s) => {
+      const lab = document.createElement("label");
+      const cb = document.createElement("input"); cb.type = "checkbox"; cb.value = s; cb.checked = true;
+      const name = document.createElement("span"); name.textContent = s;
+      const cnt = document.createElement("span"); cnt.className = "count";
+      lab.append(cb, name, cnt); return lab;
+    }));
+    DATA.companies.forEach((c) => $("company").add(new Option(c, c)));
+    buildCoverage();
+    refresh();
+  }
+
+  $("selectAll").onclick = () => { document.querySelectorAll("#skills input").forEach((c) => (c.checked = true)); refresh(); };
+  $("clearAll").onclick = () => { document.querySelectorAll("#skills input").forEach((c) => (c.checked = false)); refresh(); };
+  ["experience", "difficulty", "count", "realWorld", "company"].forEach((id) => $(id).addEventListener("change", refresh));
+  $("skills").addEventListener("change", refresh);
+  $("company").addEventListener("change", () => { if ($("company").value) $("realWorld").checked = true; refresh(); });
+  $("generate").onclick = () => render(pick());
+  $("copy").onclick = copyPrompt;
+  init();
+})();
+</script>
+</body>
+</html>

@@ -22,6 +22,10 @@ A structured, community-maintained guide for preparing for **Data Engineering** 
 4. Prepare for design rounds with **05-system-design**.
 5. Revise with **06-cheat-sheets** before the interview.
 
+## Mock Interview
+
+Practice with the **[Mock Interview page](https://shriram-pawar.github.io/data-engineering-interview-guide/)**: pick your experience level, skills and number of questions, and it builds an interviewer prompt from this question bank that you can open in Claude or ChatGPT. The question list is rebuilt automatically from `04-question-bank/` on every merge to `main`.
+
 ## Contributing
 
 Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md). To become a collaborator, open a [Collaboration request](https://github.com/shriram-pawar/data-engineering-interview-guide/issues/new?template=collaboration-request.yml) issue. In short:
