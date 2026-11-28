@@ -6,14 +6,7 @@
 
 ### Q1: What is BigQuery, and how is its architecture different from a traditional data warehouse?
 
-**Answer:**
-BigQuery is a serverless, fully-managed data warehouse that separates **storage** (columnar, distributed, automatically managed) from **compute** (a massive multi-tenant fleet that executes queries via the Dremel engine, dynamically allocating "slots" to your query). You never provision servers or storage size — you just load data and query it, and BigQuery scales compute out across thousands of workers for a single query if needed. Traditional warehouses (on-prem or fixed-cluster cloud DBs) tightly couple storage and compute, so scaling either means resizing the whole cluster.
-
-**Follow-ups:**
-- What are Dremel, Colossus and Jupiter?
-- Why does columnar storage reduce cost?
-
-**Difficulty:** Easy
+**Moved:** this question was asked in real interviews, so its answer now lives in [`real-world-asked/gcp.md`](../real-world-asked/gcp.md).
 
 ---
 
@@ -34,21 +27,7 @@ Many teams start on-demand and move specific high-volume workloads/projects to a
 
 ### Q3: What's the difference between partitioning and clustering, and how do you use both together?
 
-**Answer:**
-- **Partitioning** splits a table into segments based on a column (usually a date/timestamp, or an integer range) — BigQuery can skip entire partitions that don't match a query's filter, drastically cutting bytes scanned.
-- **Clustering** sorts data *within* each partition (or the whole table if unpartitioned) by up to 4 columns — BigQuery uses this to further prune blocks it needs to read for filters/joins on those columns.
-```sql
-CREATE TABLE sales.orders (order_id STRING, region STRING, amount NUMERIC, order_date DATE)
-PARTITION BY order_date
-CLUSTER BY region, order_id;
-```
-Use partitioning for your primary time-based filter, and clustering for the next most common filter/join columns.
-
-**Follow-ups:**
-- How many partitions can a table have?
-- When is clustering better than partitioning?
-
-**Difficulty:** Medium
+**Moved:** this question was asked in real interviews, so its answer now lives in [`real-world-asked/gcp.md`](../real-world-asked/gcp.md).
 
 ---
 
@@ -87,22 +66,7 @@ This forces every query against the table to include a filter on the partitionin
 
 ### Q6: How would you deduplicate rows in a BigQuery table?
 
-**Answer:**
-```sql
-CREATE OR REPLACE TABLE sales.orders_dedup AS
-SELECT * EXCEPT(rn) FROM (
-  SELECT *, ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC) AS rn
-  FROM sales.orders
-)
-WHERE rn = 1;
-```
-`ROW_NUMBER()` over the natural key, keeping the most recent row per key, is the standard pattern.
-
-**Follow-ups:**
-- How do you dedupe with `QUALIFY ROW_NUMBER()`?
-- How would you dedupe in place without recreating the table?
-
-**Difficulty:** Medium
+**Moved:** this question was asked in real interviews, so its answer now lives in [`real-world-asked/sql.md`](../real-world-asked/sql.md).
 
 ---
 
@@ -206,17 +170,7 @@ A **slot** is a unit of BigQuery's query-execution compute (CPU + memory). Every
 
 ### Q13: How would you debug a BigQuery query that's slow or scanning way more data than expected?
 
-**Answer:**
-- Check the query's **execution details** (stage breakdown, bytes shuffled, slot time) in the console or `bq show -j`.
-- Confirm partition pruning is actually happening — a filter using a function on the partition column (e.g. `DATE(TIMESTAMP_COLUMN) = ...` instead of filtering the raw partition column) can defeat pruning.
-- Look for a broadcast/shuffle-heavy join where one side is unexpectedly huge, or a `SELECT *` pulling far more columns than needed (columnar storage means you pay for columns scanned, not rows).
-- Check `INFORMATION_SCHEMA.JOBS_BY_PROJECT` for historical bytes-processed/slot-time trends on that query.
-
-**Follow-ups:**
-- What do you look for in the query execution graph?
-- How do you identify a skewed join stage?
-
-**Difficulty:** Hard
+**Moved:** this question was asked in real interviews, so its answer now lives in [`real-world-asked/gcp.md`](../real-world-asked/gcp.md).
 
 ---
 
@@ -330,16 +284,7 @@ WHERE rn = 1;
 
 ### Q21: What is an authorized view, and when would you use one?
 
-**Answer:**
-An authorized view lets users query a view **without having any access to the underlying tables**. You put the view in a separate dataset, grant users access to that dataset only, and then authorize the view on the source dataset ("Sharing → Authorize views"). The view runs with access to the source data, but users only ever see the columns and rows the view exposes.
-
-Typical uses: sharing a filtered or aggregated slice of a sensitive table with another team, or exposing only non-PII columns. Related options are **authorized datasets** (authorize every view in a dataset at once) and **authorized routines** (the same idea for UDFs and table functions).
-
-**Follow-ups:**
-- How does an authorized view compare with row-level access policies and column-level policy tags?
-- What happens to users' access if someone changes the view's SQL?
-
-**Difficulty:** Medium
+**Moved:** this question was asked in real interviews, so its answer now lives in [`real-world-asked/gcp.md`](../real-world-asked/gcp.md).
 
 ---
 
@@ -393,5 +338,27 @@ Filtering on `_PARTITIONTIME` or `_TABLE_SUFFIX` prunes the data read, so it red
 **Follow-ups:**
 - Why are date-sharded tables (`events_YYYYMMDD`) discouraged in favor of partitioned tables?
 - How would you include `_PARTITIONTIME` in the output of a query?
+
+**Difficulty:** Easy
+
+---
+
+### Q24: What's the difference between `COUNT(DISTINCT)` and `APPROX_COUNT_DISTINCT()` in BigQuery?
+
+**Answer:**
+- **`COUNT(DISTINCT col)`** returns the **exact** number of unique values, but needs to track every distinct value, so it's slow and memory-heavy on huge tables.
+- **`APPROX_COUNT_DISTINCT(col)`** uses the **HyperLogLog++** algorithm to estimate the count with a small error (typically under about 1%), much faster and cheaper.
+
+```sql
+SELECT COUNT(DISTINCT user_id)        AS exact_users,
+       APPROX_COUNT_DISTINCT(user_id) AS approx_users
+FROM `my-project.analytics.events`;
+```
+
+Use the approximate version for dashboards, exploration and trend metrics on large data; use the exact count for billing, finance or anything audited. For reusable rollups, store HLL sketches (`HLL_COUNT.INIT` / `HLL_COUNT.MERGE`), so distinct counts can be combined across days without rescanning.
+
+**Follow-ups:**
+- Why can't you add up daily distinct counts to get a weekly distinct count?
+- How do HLL sketches help with that?
 
 **Difficulty:** Easy

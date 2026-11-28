@@ -19,16 +19,7 @@ Dataproc is a managed service for running Hadoop, Spark, Hive, Flink, and Presto
 
 ### Q2: Dataproc vs Dataflow — when would you choose one over the other?
 
-**Answer:**
-- **Dataproc**: choose when you have existing Spark/Hadoop/Hive code and expertise, need the broader Hadoop ecosystem (HDFS, Hive metastore, Presto), or want fine-grained cluster control.
-- **Dataflow**: choose for a unified batch+streaming programming model (Apache Beam) with fully serverless, no-cluster-management execution, especially for new pipelines with no existing Spark investment.
-They can coexist — e.g., legacy Spark ETL on Dataproc feeding data that a new streaming pipeline on Dataflow later consumes.
-
-**Follow-ups:**
-- Which would you pick for an existing Spark codebase?
-- Which would you pick for a streaming job with complex windowing?
-
-**Difficulty:** Medium
+**Moved:** this question was asked in real interviews, so its answer now lives in [`real-world-asked/gcp.md`](../real-world-asked/gcp.md).
 
 ---
 

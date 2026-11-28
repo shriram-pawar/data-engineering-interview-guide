@@ -6,26 +6,7 @@
 
 ### Q1: What is a DAG in Airflow?
 
-**Answer:**
-A **Directed Acyclic Graph** — the definition of a workflow as a set of tasks and the dependencies between them (edges point one direction, no cycles allowed). Written as Python code; Airflow's scheduler parses these files to figure out what to run and when.
-```python
-from airflow import DAG
-from airflow.operators.python import PythonOperator
-from datetime import datetime
-
-with DAG("daily_etl", start_date=datetime(2024,1,1), schedule_interval="@daily", catchup=False) as dag:
-    extract = PythonOperator(task_id="extract", python_callable=extract_fn)
-    transform = PythonOperator(task_id="transform", python_callable=transform_fn)
-    load = PythonOperator(task_id="load", python_callable=load_fn)
-
-    extract >> transform >> load
-```
-
-**Follow-ups:**
-- Why must a DAG be acyclic?
-- What's the difference between a DAG and a DAG run?
-
-**Difficulty:** Easy
+**Moved:** this question was asked in real interviews, so its answer now lives in [`real-world-asked/gcp.md`](../real-world-asked/gcp.md).
 
 ---
 
@@ -46,37 +27,13 @@ with DAG("daily_etl", start_date=datetime(2024,1,1), schedule_interval="@daily",
 
 ### Q3: What are XComs, and what are their limitations?
 
-**Answer:**
-XCom ("cross-communication") lets tasks push and pull small pieces of data between each other via the metadata database.
-```python
-def extract(**context):
-    context["ti"].xcom_push(key="row_count", value=1000)
-
-def transform(**context):
-    n = context["ti"].xcom_pull(task_ids="extract", key="row_count")
-```
-With the TaskFlow API (`@task`), return values are automatically XCom'd — no manual push/pull needed. **Limitation**: XComs are meant for small metadata (IDs, counts, file paths), not for passing large datasets between tasks — the actual data should move through external storage (GCS, BigQuery), with the task just passing a reference/pointer.
-
-**Follow-ups:**
-- Where are XComs stored, and why shouldn't you pass large data through them?
-- How does the TaskFlow API use XComs implicitly?
-
-**Difficulty:** Medium
+**Moved:** this question was asked in real interviews, so its answer now lives in [`real-world-asked/gcp.md`](../real-world-asked/gcp.md).
 
 ---
 
 ### Q4: Explain `schedule_interval`, `catchup`, and backfilling.
 
-**Answer:**
-- `schedule_interval` (or `schedule` in newer Airflow) defines how often the DAG should run (cron expression, preset like `@daily`, or `timedelta`).
-- **`catchup=True`** (default) tells Airflow to automatically run all missed intervals between `start_date` and now when a DAG is first turned on or was paused — this can trigger a burst of runs. **`catchup=False`** only runs from the most recent scheduled interval onward.
-- **Backfilling** is manually triggering runs for past intervals (`airflow dags backfill`), useful for reprocessing historical data after a bug fix, independent of the `catchup` setting.
-
-**Follow-ups:**
-- What happens if `catchup=True` on a DAG with a start date a year ago?
-- How do you run a backfill from the CLI?
-
-**Difficulty:** Medium
+**Moved:** this question was asked in real interviews, so its answer now lives in [`real-world-asked/gcp.md`](../real-world-asked/gcp.md).
 
 ---
 
@@ -95,22 +52,7 @@ Airflow schedules are interval-based: a DAG with `schedule_interval="@daily"` an
 
 ### Q6: What are trigger rules, and give an example use case.
 
-**Answer:**
-Trigger rules control when a task runs based on the state of its upstream tasks — the default is `all_success`. Others include `all_failed`, `one_success`, `all_done` (runs regardless of upstream success/failure), and `none_failed`.
-```python
-notify_failure = PythonOperator(
-    task_id="notify_failure",
-    python_callable=send_alert,
-    trigger_rule="one_failed",   # run only if at least one upstream task failed
-)
-```
-Common use case: a cleanup or alerting task that must run whether upstream tasks succeeded or failed (`trigger_rule="all_done"`).
-
-**Follow-ups:**
-- When would you use `all_done` or `one_failed`?
-- How do you build a cleanup task that always runs?
-
-**Difficulty:** Medium
+**Moved:** this question was asked in real interviews, so its answer now lives in [`real-world-asked/gcp.md`](../real-world-asked/gcp.md).
 
 ---
 
@@ -256,23 +198,7 @@ with TaskGroup("extract_group") as extract_group:
 
 ### Q14: How do retries and SLAs work in Airflow?
 
-**Answer:**
-```python
-default_args = {
-    "retries": 3,
-    "retry_delay": timedelta(minutes=5),
-    "retry_exponential_backoff": True,
-    "sla": timedelta(hours=2),
-}
-```
-- **`retries`/`retry_delay`**: how many times and how often Airflow re-attempts a failed task automatically before marking it failed for good.
-- **SLA**: not a retry mechanism — if a task hasn't *finished* within the SLA window (measured from the DAG run's start), Airflow fires an SLA-miss callback/alert, but the task keeps running; it's purely for monitoring/alerting on slowness.
-
-**Follow-ups:**
-- How do you add exponential backoff to retries?
-- What happens when an SLA is missed?
-
-**Difficulty:** Medium
+**Moved:** this question was asked in real interviews, so its answer now lives in [`real-world-asked/gcp.md`](../real-world-asked/gcp.md).
 
 ---
 

@@ -28,23 +28,7 @@ Data engineers move data **from OLTP to OLAP** (batch or CDC) so analytics doesn
 
 ### Q2: What are the types of Slowly Changing Dimensions?
 
-**Answer:**
-| Type | Behavior on change | History kept |
-|---|---|---|
-| **0** | Never change (e.g. original signup date) | Original value only |
-| **1** | Overwrite the old value | None |
-| **2** | Insert a new row; close the old one (`valid_from`, `valid_to`, `is_current`) | Full history |
-| **3** | Keep current and previous value in separate columns | One previous value |
-| **4** | Current table plus a separate history table | Full, kept separately |
-| **6** | Hybrid of 1 + 2 + 3: history rows plus a "current value" column on every row | Full, plus current |
-
-Type 2 is the most common for attributes that affect reporting (customer segment, region); Type 1 for corrections (typo fixes). Facts join to the dimension row that was valid at the time of the event, via a surrogate key.
-
-**Follow-ups:**
-- Why do SCD Type 2 dimensions need surrogate keys?
-- How would you implement Type 2 in BigQuery or dbt?
-
-**Difficulty:** Medium
+**Moved:** this question was asked in real interviews, so its answer now lives in [`real-world-asked/data-warehousing.md`](../real-world-asked/data-warehousing.md).
 
 ---
 

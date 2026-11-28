@@ -6,27 +6,13 @@
 
 ### Q1: What's the difference between ETL and ELT, and why has ELT become more common?
 
-**Answer:**
-**ETL** (Extract, Transform, Load): data is transformed in a separate processing engine *before* loading into the target warehouse. **ELT** (Extract, Load, Transform): raw data is loaded first, and transformation happens *inside* the target system (e.g., BigQuery/Snowflake SQL) afterward. ELT became more common because modern cloud warehouses have cheap, elastic, highly parallel compute — it's often simpler and faster to push transformation logic into SQL running on the warehouse than to maintain a separate transformation cluster, and it keeps raw data available for reprocessing if transformation logic changes.
-
-**Follow-ups:**
-- When is ETL still the better choice?
-- What role does dbt play in ELT?
-
-**Difficulty:** Easy
+**Moved:** this question was asked in real interviews, so its answer now lives in [`real-world-asked/data-warehousing.md`](../real-world-asked/data-warehousing.md).
 
 ---
 
 ### Q2: What is data modeling, and what's the difference between a fact table and a dimension table?
 
-**Answer:**
-Data modeling is designing how data is structured for storage/querying. In dimensional modeling: a **fact table** holds measurable, quantitative events (order amount, click count) at a specific grain, with foreign keys to dimensions. A **dimension table** holds descriptive context (customer attributes, product attributes, date attributes) that facts are analyzed by/grouped by. Getting the fact table's **grain** (what one row represents — e.g., "one row per order line item") right up front is the most important early modeling decision.
-
-**Follow-ups:**
-- What's the grain of a fact table?
-- What are additive, semi-additive and non-additive measures?
-
-**Difficulty:** Easy
+**Moved:** this question was asked in real interviews, so its answer now lives in [`real-world-asked/data-warehousing.md`](../real-world-asked/data-warehousing.md).
 
 ---
 
@@ -99,17 +85,7 @@ Plain Parquet files in a lake have no transaction log — concurrent writers can
 
 ### Q8: How would you design an incremental load pattern (only process new/changed data, not the whole table every run)?
 
-**Answer:**
-Common approaches:
-- **Watermark-based**: track the max `updated_at`/`id` processed so far; each run pulls only rows newer than that watermark.
-- **CDC (Change Data Capture)**: use a tool (Datastream, Debezium) that reads the source database's transaction log directly, capturing every insert/update/delete as it happens — most accurate, doesn't rely on an `updated_at` column being reliably maintained by the source application.
-- **Partition-based reprocessing**: for sources where late updates are common but bounded (e.g., "data can be corrected up to 3 days late"), reprocess a rolling window of recent partitions each run rather than tracking exact watermarks.
-
-**Follow-ups:**
-- What are the pitfalls of using an `updated_at` watermark?
-- How does CDC compare with watermark-based incremental loads?
-
-**Difficulty:** Medium
+**Moved:** this question was asked in real interviews, so its answer now lives in [`real-world-asked/scenario-based.md`](../real-world-asked/scenario-based.md).
 
 ---
 
@@ -143,14 +119,7 @@ A systematic way to validate data meets expectations *before* (or as) it flows d
 
 ### Q11: What's the difference between a full load and an incremental (delta) load, and what are the tradeoffs?
 
-**Answer:**
-**Full load**: reprocess/reload the entire source dataset every run — simple, self-healing (naturally corrects any missed updates), but expensive and slow at scale. **Incremental load**: only process what's new/changed since the last run — much cheaper/faster, but more complex to implement correctly (must reliably identify "what changed") and can silently miss data if the change-detection logic has a gap (e.g., a source system backdating an update). A common compromise: incremental loads day-to-day, with a periodic full reconciliation/backfill to catch drift.
-
-**Follow-ups:**
-- How would you periodically reconcile an incremental table?
-- When is a full load acceptable?
-
-**Difficulty:** Easy
+**Moved:** this question was asked in real interviews, so its answer now lives in [`real-world-asked/data-warehousing.md`](../real-world-asked/data-warehousing.md).
 
 ---
 

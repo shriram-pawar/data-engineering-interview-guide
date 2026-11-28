@@ -8,40 +8,13 @@
 
 ### Q1: Why do organizations migrate from Teradata to BigQuery?
 
-**Answer:**
-- **No infrastructure to manage:** no appliance refreshes, capacity planning or node expansion.
-- **Elastic scale:** compute and storage are separated; pay per query or per slot, and scale for peaks.
-- **Cost:** avoid large license and hardware renewals; cheap long-term storage.
-- **Ecosystem:** native integration with Cloud Storage, Dataflow, Composer, Looker, BigQuery ML and Vertex AI.
-- **New capabilities:** semi-structured data, streaming ingestion, sharing with authorized views and Analytics Hub.
-
-In an interview, tie it to business outcomes: faster reports, lower total cost, and enabling ML.
-
-**Follow-ups:**
-- What are the risks of a Teradata migration?
-- How would you build the cost case?
-
-**Difficulty:** Easy
+**Moved:** this question was asked in real interviews, so its answer now lives in [`real-world-asked/gcp.md`](../real-world-asked/gcp.md).
 
 ---
 
 ### Q2: What are the main phases of a Teradata to BigQuery migration?
 
-**Answer:**
-1. **Assess:** inventory tables, views, macros, stored procedures, BTEQ scripts, ETL jobs and consumers; use query logs to find what's actually used.
-2. **Plan:** choose an approach (lift-and-shift the schema first, then optimize), decide the order (by subject area), and set up the target landing zone (projects, IAM, datasets).
-3. **Migrate the schema:** translate DDL, map data types, and design partitioning and clustering.
-4. **Migrate the data:** historical backfill, then incremental loads.
-5. **Translate code:** SQL, procedures and ETL pipelines.
-6. **Validate:** row counts, aggregates and hashes; reconcile reports.
-7. **Parallel run and cutover:** run both systems, switch consumers, keep a rollback plan.
-8. **Optimize and decommission:** tune queries and cost, then retire Teradata.
-
-**Follow-ups:**
-- How would you decide which subject area to migrate first?
-- What exit criteria would you use for the parallel run?
-
-**Difficulty:** Medium
+**Moved:** this question was asked in real interviews, so its answer now lives in [`real-world-asked/gcp.md`](../real-world-asked/gcp.md).
 
 ---
 
@@ -161,21 +134,7 @@ The SQL translator helps with syntax, but business logic needs review and unit t
 
 ### Q9: How do you validate that migrated data matches the source?
 
-**Answer:**
-Validate at increasing depth, and automate it so it runs every day of the parallel run:
-1. **Row counts** per table and per partition (date).
-2. **Aggregates:** sums, min/max and distinct counts of key numeric and date columns per partition.
-3. **Hash comparisons:** row-level or column-level hashes on keys, either on all rows or on samples for huge tables.
-4. **Schema checks:** column names, types and nullability.
-5. **Report-level reconciliation** with business users.
-
-Google's open-source **Data Validation Tool (DVT)** automates count, aggregate and row-hash comparisons between Teradata and BigQuery. When counts don't match, drill down by partition, then by key with an anti-join, to find missing or extra rows, and record each difference with its root cause (load issue, duplicates from SET tables, time-zone shift…).
-
-**Follow-ups:**
-- How would you compare hashes when string padding and time zones differ between systems?
-- What tolerance, if any, would you accept for floating-point totals?
-
-**Difficulty:** Medium
+**Moved:** this question was asked in real interviews, so its answer now lives in [`real-world-asked/gcp.md`](../real-world-asked/gcp.md).
 
 ---
 

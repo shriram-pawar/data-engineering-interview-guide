@@ -19,18 +19,7 @@ Cloud Storage is GCP's object storage service — durable, highly available, and
 
 ### Q2: What are the storage classes, and how do you choose between them?
 
-**Answer:**
-- **Standard**: frequently accessed data, highest cost per GB, no retrieval fee, no minimum storage duration.
-- **Nearline**: accessed roughly monthly or less, lower storage cost, small retrieval fee, 30-day minimum storage duration.
-- **Coldline**: accessed roughly quarterly or less, even lower storage cost, higher retrieval fee, 90-day minimum.
-- **Archive**: accessed roughly once a year or less, lowest storage cost, highest retrieval fee, 365-day minimum.
-Choose based on **expected access frequency**, not just age — accessing "cold"-classed data frequently costs more overall due to retrieval fees, even though storage itself is cheaper. **Autoclass** can manage this automatically based on actual observed access patterns instead of you predicting it upfront.
-
-**Follow-ups:**
-- What are the minimum storage durations and retrieval fees?
-- What's Autoclass?
-
-**Difficulty:** Easy
+**Moved:** this question was asked in real interviews, so its answer now lives in [`real-world-asked/gcp.md`](../real-world-asked/gcp.md).
 
 ---
 
