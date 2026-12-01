@@ -18,10 +18,10 @@ Interview questions organized by topic.
 
 ## Question Format
 
-Every question file **must** use this format (multiple questions per file are fine, separated by `---`):
+Every question file **must** use this format (multiple questions per file are fine, separated by `---`). Number questions in order within each file (`Q1`, `Q2`, …):
 
 ```markdown
-### Q: <question text>
+### Q<n>: <question text>
 
 **Answer:**
 <clear, concise answer; include code if relevant>
