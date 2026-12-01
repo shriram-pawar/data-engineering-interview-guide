@@ -84,6 +84,7 @@ From the [official sandbox page](https://docs.cloud.google.com/bigquery/docs/san
 | Error | Cause and fix |
 |---|---|
 | `billingNotEnabled: Billing has not been enabled for this project` | You ran a DML statement (`INSERT`, `UPDATE`, `DELETE`, `MERGE`) or another unsupported feature. Use [`practice-schema-bigquery-sandbox.sql`](../03-code/sql/practice-schema-bigquery-sandbox.sql), and rewrite DML practice as `CREATE OR REPLACE TABLE ... AS SELECT`. |
+| `Access Denied: ... requires bigquery.jobs.create` (or `User does not have bigquery.jobs.create permission in project ...`) | The query is running in a project you don't own. This usually happens when you're signed in with a work or school account, or when the project picker at the top shows someone else's project (for example `bigquery-public-data`). Sign in with a personal Google account, create or select your own project from the project picker, then run the query again. |
 | `Not found: Dataset <project>:freshcart` | The schema script hasn't run yet, it ran in a different project (check the project picker at the top), or the tables expired after 60 days. Run the sandbox schema script again. |
 | `Table name "customers" missing dataset while no default dataset is set` | Prefix tables with the dataset: `freshcart.customers`. The BigQuery solutions already do. |
 | `Dataset ... was not found in location ...` | The query and the dataset are in different regions. Under **More → Query settings**, set the location to **Automatic**, or pick the dataset's location. |
