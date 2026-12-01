@@ -2,7 +2,7 @@
 
 > **Last checked: November 2026** (Apache Airflow 3.4.0).
 
-The official Airflow project ships a `docker-compose.yaml` that starts a complete Airflow on your computer: API server and web UI, scheduler, DAG processor, worker, triggerer, PostgreSQL and Redis. It's the quickest way to test DAGs and practice for Airflow and Cloud Composer interview questions.
+The official Airflow project ships a `docker-compose.yaml` that starts a complete Airflow on your computer: API server and web UI, scheduler, DAG processor, worker, triggerer, PostgreSQL and Redis. It's the quickest way to test DAGs and practice for Airflow and Cloud Composer (now Managed Service for Apache Airflow) interview questions.
 
 **Launch:** [Running Airflow in Docker (official quick start)](https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/index.html) · [Docker Desktop download](https://www.docker.com/products/docker-desktop/)
 

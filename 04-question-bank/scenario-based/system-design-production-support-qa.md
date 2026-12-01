@@ -268,7 +268,7 @@ flowchart LR
 1. **Ingest** into Cloud Storage (batch files, as Avro or Parquet) or Pub/Sub / Datastream (streaming CDC).
 2. **Validate and transform:** Dataflow or Dataproc for heavy parsing and streaming; BigQuery SQL (dbt or Dataform) for set-based ELT.
 3. **Load efficiently:** batch **load jobs** from Cloud Storage (free) or the Storage Write API for streams, into **date-partitioned, clustered** tables; incremental `MERGE` per partition instead of full rebuilds.
-4. **Orchestrate** with Cloud Composer: dependencies, retries, SLA alerts, backfills.
+4. **Orchestrate** with Cloud Composer (now Managed Service for Apache Airflow): dependencies, retries, SLA alerts, backfills.
 5. **Data quality:** row counts, NULL and key checks, reconciliation, with failed records quarantined.
 6. **Cost and performance:** reservations or editions for predictable capacity, `require_partition_filter`, materialized views for hot aggregates, monitoring through `INFORMATION_SCHEMA.JOBS`.
 7. **Reliability:** idempotent loads, replay from raw Cloud Storage, monitoring and alerting.

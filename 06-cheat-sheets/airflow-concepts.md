@@ -1,6 +1,6 @@
 # Airflow Concepts — Cheat Sheet (Airflow 3)
 
-Checked against the Apache Airflow 3.x docs in November 2026. Cloud Composer runs the same Airflow. Check the [Composer versions list](https://cloud.google.com/composer/docs/composer-versions) for which Airflow versions your environment supports. Run Airflow locally with the [Docker practice guide](../07-practice-environments/airflow-local.md).
+Checked against the Apache Airflow 3.x docs in November 2026. Cloud Composer (now Managed Service for Apache Airflow) runs the same Airflow. Check the [Composer versions list](https://cloud.google.com/composer/docs/composer-versions) for which Airflow versions your environment supports. Run Airflow locally with the [Docker practice guide](../07-practice-environments/airflow-local.md).
 
 ## Core terms
 
@@ -106,6 +106,8 @@ refresh_reports()
 | `catchup` | Create runs for past intervals since `start_date` (default `False` in Airflow 3) |
 | Backfill | Deliberately run past intervals: UI, or `airflow backfill create --dag-id d --from-date … --to-date …` |
 | Templating | `{{ ds }}`, `{{ data_interval_start }}`, `{{ params.x }}` in operator fields |
+
+> **Airflow 3 note:** the table above describes `CronDataIntervalTimetable`. In Airflow 3, a plain cron string (`"@daily"`, `"0 6 * * *"`) uses `CronTriggerTimetable` by default (`[scheduler] create_cron_data_intervals = False`). The logical date is then the run time, `data_interval_start` equals `data_interval_end`, and `{{ ds }}` is the run's own date, not the day before. To process the previous day, pass `schedule=CronDataIntervalTimetable("0 6 * * *", timezone="UTC")` or use `{{ macros.ds_add(ds, -1) }}`. See [Q28 in the Airflow question bank](../04-question-bank/gcp/airflow-composer-interview-qa.md#q28-how-would-you-move-an-airflow-2-dag-to-airflow-3).
 
 Make tasks **idempotent**: a run for a given interval should overwrite exactly that interval's data, so retries and backfills are safe.
 

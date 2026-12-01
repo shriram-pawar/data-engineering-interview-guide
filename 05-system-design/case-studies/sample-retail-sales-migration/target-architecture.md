@@ -13,7 +13,7 @@
 | Quarantine | Cloud Storage quarantine bucket | Rejected rows with a reason code, for review and replay |
 | Staging | BigQuery `sales_staging` | One table per run date, overwritten on rerun |
 | Curated | BigQuery `sales_curated` | `fact_sales` partitioned by `sale_date`, clustered by `store_id, product_id`; dimensions as SCD Type 2 |
-| Orchestration | Cloud Composer (Airflow) | One daily DAG with a GCS sensor, retries, SLA alert at 5:30 AM, backfill via `catchup` |
+| Orchestration | Cloud Composer (Airflow) (now Managed Service for Apache Airflow) | One daily DAG with a GCS sensor, retries, SLA alert at 5:30 AM, backfill via `catchup` |
 | Serving | Looker | Semantic model on top of curated tables, replacing SSRS reports and Excel extracts |
 | Observability | Cloud Monitoring | Alerts on DAG failure, SLA miss, quarantine rate above 0.5%, and row-count anomalies |
 

@@ -15,7 +15,7 @@
 | Managed Spark/Hadoop | Dataproc | HDInsight / Azure Databricks |
 | Serverless stream/batch processing | Dataflow | Azure Stream Analytics / Data Factory Mapping Data Flows |
 | Object storage | Cloud Storage | Blob Storage / ADLS Gen2 |
-| Orchestration | Cloud Composer (Airflow) | Azure Data Factory / Managed Airflow |
+| Orchestration | Cloud Composer (Airflow) (now Managed Service for Apache Airflow) | Azure Data Factory / Managed Airflow |
 | Serverless functions | Cloud Functions | Azure Functions |
 | CDC | Datastream | Azure Data Factory CDC / Debezium on Azure |
 | Messaging | Pub/Sub | Event Hubs / Service Bus |

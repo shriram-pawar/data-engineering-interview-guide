@@ -24,7 +24,7 @@ A regional grocery retailer with about 500 stores runs its daily sales reporting
 
 ## Solution Summary
 
-POS files land in a **Cloud Storage** raw bucket. A **Dataproc Serverless** PySpark job validates, deduplicates and casts the data, sending bad rows to a quarantine bucket. Clean data loads into **BigQuery** staging, then a `MERGE` updates partitioned, clustered curated tables. **Cloud Composer** orchestrates the run and **Looker** replaces SSRS and the Excel extracts. The migration ran in phases, with a 4-week parallel run before cutover.
+POS files land in a **Cloud Storage** raw bucket. A **Dataproc Serverless** PySpark job validates, deduplicates and casts the data, sending bad rows to a quarantine bucket. Clean data loads into **BigQuery** staging, then a `MERGE` updates partitioned, clustered curated tables. **Cloud Composer** (now Managed Service for Apache Airflow) orchestrates the run and **Looker** replaces SSRS and the Excel extracts. The migration ran in phases, with a 4-week parallel run before cutover.
 
 ## Documents
 

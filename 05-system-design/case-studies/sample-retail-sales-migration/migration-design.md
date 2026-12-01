@@ -23,7 +23,7 @@ A **phased re-platform:** keep the dimensional model, rebuild the pipelines nati
 | SQL Server staging DB | BigQuery `sales_staging` | **Replaced** | Per-run-date tables instead of truncate-and-reload |
 | Stored procedures | BigQuery SQL (`MERGE`), run from Composer | **Replaced** | Logic kept in version control, with tests |
 | Star schema data model | BigQuery `sales_curated` star schema | **Kept** | Same facts and dimensions; partitioning and clustering added |
-| SQL Server Agent | Cloud Composer | **Replaced** | Dependency-aware DAG with retries and SLA alerts |
+| SQL Server Agent | Cloud Composer (now Managed Service for Apache Airflow) | **Replaced** | Dependency-aware DAG with retries and SLA alerts |
 | SSRS reports | Looker dashboards | **Replaced** | Rebuilt top 25 reports; the rest were reviewed with users |
 | Emailed Excel extracts | — | **Retired** | Replaced by Looker self-service exploration |
 | Manual rerun runbook | — | **Retired** | Idempotent DAG reruns and backfills |
