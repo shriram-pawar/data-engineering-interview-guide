@@ -52,7 +52,7 @@ A **conflict** happens when both branches changed the same lines. Git marks them
 
 **Databricks:**
 - Code in Git folders (notebooks or Python packages), with tests (pytest) and linting in CI.
-- Deploy jobs, pipelines and configuration with **Databricks Asset Bundles** (`databricks bundle validate / deploy -t prod`) per environment, authenticated with a service principal.
+- Deploy jobs, pipelines and configuration with **Databricks Asset Bundles** (now Declarative Automation Bundles) (`databricks bundle validate / deploy -t prod`) per environment, authenticated with a service principal.
 - Promote the same artifact dev → test → prod with approvals (environments), and keep secrets in Key Vault-backed scopes.
 
 Infrastructure (workspaces, storage, Key Vault) is provisioned with Terraform or Bicep.
