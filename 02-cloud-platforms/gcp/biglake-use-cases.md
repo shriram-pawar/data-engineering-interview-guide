@@ -1,7 +1,7 @@
 # BigLake — Use Cases, Implementation & Code
 
 ## What it is
-BigLake extends BigQuery's governance (fine-grained access control, encryption, audit logging) to data that lives **outside** BigQuery's native storage — in Cloud Storage (as Parquet/ORC/Avro/CSV, including open table formats like Iceberg/Delta/Hudi) — and lets multiple engines (BigQuery, Spark via the BigLake connector, etc.) query the *same* files with **consistent, centrally-managed security**, instead of each engine enforcing its own separate access rules.
+BigLake (now called Lakehouse) extends BigQuery's governance (fine-grained access control, encryption, audit logging) to data that lives **outside** BigQuery's native storage — in Cloud Storage (as Parquet/ORC/Avro/CSV, including open table formats like Iceberg/Delta/Hudi) — and lets multiple engines (BigQuery, Spark via the BigLake connector, etc.) query the *same* files with **consistent, centrally-managed security**, instead of each engine enforcing its own separate access rules.
 
 ---
 

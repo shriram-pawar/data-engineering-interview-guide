@@ -98,7 +98,7 @@ Small tables (under about 1 GB) often need neither.
 
 **Answer:**
 - **Stored procedures and macros** → BigQuery **stored procedures** (GoogleSQL scripting) or plain SQL. Rewrite row-by-row logic (cursors, loops) as set-based `MERGE` and window functions.
-- **BTEQ scripts** (SQL plus control flow, error codes) → BigQuery scripts, or SQL tasks in **Cloud Composer** / **dbt** models, with retries and error handling there.
+- **BTEQ scripts** (SQL plus control flow, error codes) → BigQuery scripts, or SQL tasks in **Cloud Composer** (now Managed Service for Apache Airflow) / **dbt** models, with retries and error handling there.
 - **Control flow and scheduling** that lived in shell scripts or an enterprise scheduler → Composer DAGs.
 
 The SQL translator helps with syntax, but business logic needs review and unit tests. Document every rule you discover.

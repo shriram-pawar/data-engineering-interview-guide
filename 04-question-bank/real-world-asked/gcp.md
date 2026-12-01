@@ -59,7 +59,7 @@ flowchart LR
 - **Staging:** compressed Avro or Parquet files in Cloud Storage, loaded with batch load jobs into staging tables.
 - **Transformation:** Teradata SQL, BTEQ and procedures translated (BigQuery SQL translator, then manual fixes) into BigQuery SQL or stored procedures, run from Composer.
 - **Target:** curated tables redesigned for BigQuery (partitioning on dates, clustering on keys that replace primary indexes).
-- **Orchestration and scheduling:** Cloud Composer DAGs replacing the legacy scheduler.
+- **Orchestration and scheduling:** Cloud Composer (now Managed Service for Apache Airflow) DAGs replacing the legacy scheduler.
 - **Validation and cutover:** automated reconciliation (counts, aggregates, row hashes) during a parallel run, then switching consumers.
 
 Mention the volume (tables, TB), how history and incremental loads were handled, and your own part in it.
@@ -1204,7 +1204,7 @@ flowchart LR
 ### Q42: What is Cloud Composer?
 
 **Answer:**
-**Cloud Composer** is Google Cloud's **fully managed Apache Airflow** service for orchestrating workflows.
+**Cloud Composer** (now Managed Service for Apache Airflow) is Google Cloud's **fully managed Apache Airflow** service for orchestrating workflows.
 - You write DAGs in Python and upload them to the environment's Cloud Storage bucket; Composer runs the Airflow scheduler, workers, web server and database for you on GKE.
 - It handles upgrades, scaling (Composer 2/3 autoscale workers), IAM integration, logging and monitoring.
 - It has native operators for GCP services: BigQuery, Dataflow, Dataproc, Cloud Storage, Pub/Sub, Cloud Run, plus hundreds of other providers.

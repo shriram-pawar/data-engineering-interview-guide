@@ -220,7 +220,7 @@ FROM sales.orders, UNNEST(items) AS item;
 ### Q17: What are `EXTERNAL` tables and `BigLake` tables, and when would you use them over loading data natively?
 
 **Answer:**
-Both let you query data sitting in GCS without loading/copying it into BigQuery storage. Plain **external tables** are simplest, but don't get BigQuery's fine-grained row/column security or full performance optimizations. **BigLake tables** extend external tables with BigQuery-grade governance (policy tags, row-level security) and consistent access across engines (BigQuery, Spark), making them the better choice when the data needs to stay in the lake but still be securely, consistently governed. Use native tables when you want maximum query performance and don't need to avoid duplicating storage.
+Both let you query data sitting in GCS without loading/copying it into BigQuery storage. Plain **external tables** are simplest, but don't get BigQuery's fine-grained row/column security or full performance optimizations. **BigLake tables** (BigLake is now called Lakehouse) extend external tables with BigQuery-grade governance (policy tags, row-level security) and consistent access across engines (BigQuery, Spark), making them the better choice when the data needs to stay in the lake but still be securely, consistently governed. Use native tables when you want maximum query performance and don't need to avoid duplicating storage.
 
 **Follow-ups:**
 - What does BigLake add over plain external tables?
@@ -362,3 +362,152 @@ Use the approximate version for dashboards, exploration and trend metrics on lar
 - How do HLL sketches help with that?
 
 **Difficulty:** Easy
+
+---
+
+### Q25: What are BigQuery continuous queries, and when would you use one?
+
+**Answer:**
+A continuous query is a SQL statement that **keeps running** and processes rows as they're added to a table, instead of running once over a snapshot. Results go to a BigQuery table, an Apache Iceberg managed table, a **Pub/Sub** topic, **Bigtable** or **Spanner**.
+
+```sql
+-- Send every large new order to Pub/Sub as it lands
+EXPORT DATA
+  OPTIONS (format = 'CLOUD_PUBSUB',
+           uri = 'https://pubsub.googleapis.com/projects/my-project/topics/large-orders')
+AS (
+  SELECT TO_JSON_STRING(STRUCT(order_id, customer_id, order_total, order_ts)) AS message
+  FROM APPENDS(TABLE `my-project.freshcart.orders`, CURRENT_TIMESTAMP() - INTERVAL 10 MINUTE)
+  WHERE order_total > 500
+);
+```
+
+`APPENDS` sets where processing starts and reads only newly appended rows. For Pub/Sub exports, `CHANGES` can be used instead to see updates and deletes too.
+
+What you need:
+- An **Enterprise or Enterprise Plus reservation** with a `CONTINUOUS` assignment. On-demand billing doesn't work.
+- The query started with the continuous option (`bq query --continuous=true`, or `continuous: true` in the API), usually running as a service account.
+
+Good fits: reverse ETL (pushing alerts or scored rows to Pub/Sub or Bigtable for an app), filtering or enriching streaming data into another table, and calling `AI.*` functions on each new row. Not a good fit: heavy stateful logic across long windows, or replacing a whole Dataflow pipeline; check the docs for which joins and aggregations are currently supported.
+
+Operations: the job fails if it falls more than 48 hours behind, and `APPENDS` can only start within the table's time-travel window. To restart after a failure, rerun from the last processed timestamp.
+
+**Follow-ups:**
+- How would you restart a failed continuous query without reprocessing or skipping rows?
+- When would you still choose Dataflow over a continuous query?
+
+**Difficulty:** Medium
+
+---
+
+### Q26: What's the difference between the BigQuery editions, and how do you choose one?
+
+**Answer:**
+For on-demand versus capacity pricing and how reservations work, see Q2 above and [Q21 in real-world-asked](../real-world-asked/gcp.md). This question is about which **edition** to buy once you use capacity pricing.
+
+| | Standard | Enterprise | Enterprise Plus |
+|---|---|---|---|
+| Aimed at | Ad-hoc, dev and test | Most production workloads | Mission-critical or regulated workloads |
+| Capacity | Autoscaling only, up to 1,600 slots per reservation | Baseline plus autoscaling | Baseline plus autoscaling |
+| Commitments (1 or 3 years) | No | Yes | Yes |
+| Row/column-level security, data masking | No | Yes | Yes |
+| BigQuery ML, continuous queries | No | Yes | Yes |
+| Customer-managed encryption keys (CMEK) | No | Yes | Yes |
+| Monthly uptime objective | 99.9% | 99.99% | 99.99% |
+| Managed disaster recovery, Assured Workloads | No | No | Yes |
+
+How autoscaling works: you set a **baseline** (always on, always billed) and a **maximum**. BigQuery adds slots in steps when queries need them and bills per second (with a one-minute minimum). Committed slots are cheaper than pay-as-you-go autoscale slots, so commit to your steady load and let autoscaling cover peaks.
+
+How to choose:
+- Need policy tags, row access policies, BigQuery ML or continuous queries → at least **Enterprise**.
+- Need cross-region managed DR or compliance controls (for example FedRAMP) → **Enterprise Plus**.
+- Otherwise **Standard** is the cheapest per slot.
+
+You can mix editions: different reservations (for example ETL on Enterprise, a sandbox on Standard) in the same organization. Feature lists change, so check the editions page before buying.
+
+**Follow-ups:**
+- How would you size the baseline for a reservation from `INFORMATION_SCHEMA.JOBS`?
+- Can a project on one edition use idle slots from another edition's reservation?
+
+**Difficulty:** Medium
+
+---
+
+### Q27: What are Apache Iceberg managed tables in BigQuery, and when would you use them instead of native tables?
+
+**Answer:**
+Apache Iceberg managed tables (formerly *BigLake tables for Apache Iceberg in BigQuery*) are tables that **BigQuery manages** but whose data is stored as **Parquet files in your Cloud Storage bucket**, with **Iceberg** metadata. BigQuery handles writes, compaction and optimization, while other engines (Spark, Flink, Trino) can read the same files through the Iceberg format.
+
+```sql
+CREATE TABLE `my-project.freshcart.orders_iceberg` (
+  order_id STRING,
+  customer_id STRING,
+  order_total NUMERIC,
+  order_ts TIMESTAMP
+)
+CLUSTER BY customer_id
+WITH CONNECTION `my-project.us.lake-connection`
+OPTIONS (
+  file_format = 'PARQUET',
+  table_format = 'ICEBERG',
+  storage_uri = 'gs://my-bucket/iceberg/orders'
+);
+```
+
+| | Native table | Iceberg managed table | External / BigLake Iceberg table |
+|---|---|---|---|
+| Who writes | BigQuery | **BigQuery only** | Another engine (Spark etc.) |
+| Storage | BigQuery-managed | Your bucket, open format | Your bucket, open format |
+| DML, streaming writes | Yes | Yes | Read-only from BigQuery (or limited) |
+| Other engines can read | Through the Storage Read API | Yes, as Iceberg files | Yes |
+
+Use them when data must stay in **open files you own** (no lock-in, multi-engine reads) but you still want BigQuery's DML, streaming, security and automatic maintenance.
+
+Limits: other engines must not write to the files directly, because that makes the table unreadable in BigQuery. Some operations, such as copy, clone, snapshot, rename and `TRUNCATE`, aren't supported.
+
+Naming note: in April 2026 Google renamed BigLake to **Lakehouse** (BigLake metastore became the Lakehouse runtime catalog), so newer docs use both names.
+
+**Follow-ups:**
+- How would Spark on Dataproc read these tables?
+- What would you choose if Spark needs to write the same table?
+
+**Difficulty:** Hard
+
+---
+
+### Q28: What are BigQuery's AI functions (`AI.IF`, `AI.CLASSIFY`, `AI.SCORE`, `AI.GENERATE`), and how do you keep their cost under control?
+
+**Answer:**
+They call a Gemini model from SQL, row by row, so unstructured text (reviews, tickets, descriptions) can be filtered, labeled or ranked without leaving BigQuery.
+
+| Function | Returns | Typical place |
+|---|---|---|
+| `AI.IF(prompt)` | BOOL | `WHERE` or `JOIN ... ON` with a condition in plain language |
+| `AI.CLASSIFY(input, categories => [...])` | The best category (or several, in multi mode) | `SELECT`, `GROUP BY` |
+| `AI.SCORE(prompt)` | FLOAT64 score | `ORDER BY` for ranking |
+| `AI.GENERATE(prompt)` | Generated text or structured output | Free-form extraction or summaries |
+
+```sql
+SELECT
+  review_id,
+  AI.CLASSIFY(review_text, categories => ['delivery', 'product quality', 'price', 'other']) AS topic
+FROM `my-project.freshcart.product_reviews`
+WHERE review_date = CURRENT_DATE() - 1              -- normal filters run first
+  AND AI.IF(('This review asks for a refund: ', review_text));
+```
+
+`AI.IF`, `AI.CLASSIFY` and `AI.SCORE` are **managed** functions: BigQuery writes the underlying prompt and tunes it for cost and quality. Use `AI.GENERATE` when you need full control of the prompt, model and output schema. A `connection_id` can be passed; without one, the query runs with your own user credentials.
+
+Cost and reliability:
+- **Filter first:** partition and plain `WHERE` filters cut the rows sent to the model. BigQuery also evaluates non-AI filters before `AI.IF`.
+- **Test on a sample** (`LIMIT`, `TABLESAMPLE`) before running on the full table.
+- **Store results** in a table instead of calling the model again on every dashboard refresh.
+- **Optimized mode** for `AI.IF` and `AI.CLASSIFY` trains a small local model on a sample and calls the LLM much less.
+- **`max_error_ratio`** lets a query succeed when a few rows fail (quota, timeouts). Failed rows return NULL, so count them.
+- Set budget alerts and quotas, and watch model and token costs separately from slot or bytes cost.
+
+**Follow-ups:**
+- How would you check that `AI.CLASSIFY` labels are accurate enough to use in a report?
+- When would a fine-tuned or rule-based approach beat an LLM call per row?
+
+**Difficulty:** Medium

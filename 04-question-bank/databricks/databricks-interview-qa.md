@@ -114,11 +114,11 @@ Together they cover ingestion → transformation → orchestration inside the pl
 
 **Answer:**
 Lakeflow Jobs (formerly Databricks Workflows) is the built-in **orchestrator**:
-- A **job** is a DAG of **tasks**: notebooks, Python scripts or wheels, SQL, dbt, Declarative Pipelines, JARs, or other jobs, with dependencies (`depends_on`, run-if conditions), branching (`If/else`), loops (`For each`), and **job parameters**.
+- A **job** is a DAG of **tasks**: notebooks, Python scripts or wheels, SQL, dbt, Declarative Pipelines (now Lakeflow pipelines), JARs, or other jobs, with dependencies (`depends_on`, run-if conditions), branching (`If/else`), loops (`For each`), and **job parameters**.
 - **Triggers:** schedules (cron), file arrival, table updates, continuous mode, or the API.
 - **Compute:** job clusters per task or shared, or serverless.
 - **Operations:** retries, timeouts, **repair runs** (rerun only failed tasks), notifications, run history, and system tables for monitoring.
-- Defined as code with **Databricks Asset Bundles** for CI/CD.
+- Defined as code with **Databricks Asset Bundles** (now Declarative Automation Bundles) for CI/CD.
 
 Use it when the work is mostly inside Databricks; use ADF or Airflow when orchestrating many external systems.
 

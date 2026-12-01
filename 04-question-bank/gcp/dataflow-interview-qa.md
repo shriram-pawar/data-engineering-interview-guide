@@ -261,7 +261,7 @@ Dataflow guarantees exactly-once processing of records **within the pipeline its
 **Answer:**
 - **Dataflow**: serverless, autoscaled batch/streaming data processing (Beam pipelines) — best when you don't want to manage cluster infrastructure and want unified batch+streaming code.
 - **Dataproc**: managed Spark/Hadoop/Hive/Flink **clusters** — best when you have existing Spark/Hadoop code/expertise, need fine-grained cluster control, or need the broader Hadoop ecosystem (HDFS, Hive, etc.).
-- **Cloud Composer**: managed **Airflow** — orchestrates and schedules workflows (which might themselves trigger Dataflow jobs, Dataproc jobs, BigQuery queries, etc.); it's not a processing engine itself.
+- **Cloud Composer** (now Managed Service for Apache Airflow): managed **Airflow** — orchestrates and schedules workflows (which might themselves trigger Dataflow jobs, Dataproc jobs, BigQuery queries, etc.); it's not a processing engine itself.
 They're complementary, not competitors — a common pattern is Composer orchestrating a DAG that triggers a Dataflow job to process data and then load it into BigQuery.
 
 **Follow-ups:**

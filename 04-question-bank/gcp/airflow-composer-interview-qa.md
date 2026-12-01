@@ -42,6 +42,8 @@
 **Answer:**
 Airflow schedules are interval-based: a DAG with `schedule_interval="@daily"` and `execution_date=2024-01-01` represents the data *for* Jan 1, but Airflow actually kicks it off at the **end** of that interval — i.e., at midnight Jan 2 (after the full day's data exists). This trips people up because the run "labeled" Jan 1 doesn't fire until Jan 2. (Airflow 2.2+ also introduced the clearer `logical_date`/`data_interval_start`/`data_interval_end` naming to reduce this confusion.)
 
+**Airflow 3 note:** this describes interval-based schedules (`CronDataIntervalTimetable`). In Airflow 3, a plain cron string uses `CronTriggerTimetable` by default: the run labeled Jan 2 fires at midnight on Jan 2, `data_interval_start` equals `data_interval_end`, and `{{ ds }}` is the run's own date, not the previous day. See [Q28](#q28-how-would-you-move-an-airflow-2-dag-to-airflow-3) for how to keep the Airflow 2 behavior.
+
 **Follow-ups:**
 - What is `data_interval_start` versus `logical_date`?
 - How would you query yesterday's partition using templates?
@@ -64,7 +66,7 @@ Airflow schedules are interval-based: a DAG with `schedule_interval="@daily"` an
 - **CeleryExecutor**: distributes tasks across a pool of worker machines via a message broker (Redis/RabbitMQ).
 - **KubernetesExecutor**: launches each task in its own Kubernetes pod, scaling workers dynamically.
 - **CeleryKubernetesExecutor**: hybrid — most tasks via Celery workers, specific tasks routed to their own pod.
-Cloud Composer (both Composer 1 and Composer 2, which runs on GKE) uses **CeleryExecutor** or **KubernetesExecutor** depending on version/configuration; Composer 2 environments commonly default to CeleryExecutor with the option to route tasks to KubernetesExecutor via `KubernetesPodOperator`.
+Cloud Composer (now Managed Service for Apache Airflow) (both Composer 1 and Composer 2, which runs on GKE) uses **CeleryExecutor** or **KubernetesExecutor** depending on version/configuration; Composer 2 environments commonly default to CeleryExecutor with the option to route tasks to KubernetesExecutor via `KubernetesPodOperator`.
 
 **Follow-ups:**
 - What are the trade-offs between Celery and Kubernetes executors?
@@ -77,7 +79,7 @@ Cloud Composer (both Composer 1 and Composer 2, which runs on GKE) uses **Celery
 ### Q8: How is Cloud Composer's architecture different from a self-managed Airflow install?
 
 **Answer:**
-Composer is a managed Airflow service on GCP that runs on top of **GKE (Google Kubernetes Engine)**. Google manages the Airflow webserver, scheduler, and worker infrastructure, scaling, and upgrades. DAG files live in a **Cloud Storage bucket** (`gs://<bucket>/dags/`) that's automatically synced into the environment; logs go to Cloud Logging; metadata DB is a managed Cloud SQL instance. You mainly interact with it via the Airflow UI, `gcloud composer` CLI, and the GCS bucket for deploying DAGs — you don't manage the underlying servers/executors directly.
+Composer (now Managed Service for Apache Airflow) is a managed Airflow service on GCP that runs on top of **GKE (Google Kubernetes Engine)**. Google manages the Airflow webserver, scheduler, and worker infrastructure, scaling, and upgrades. DAG files live in a **Cloud Storage bucket** (`gs://<bucket>/dags/`) that's automatically synced into the environment; logs go to Cloud Logging; metadata DB is a managed Cloud SQL instance. You mainly interact with it via the Airflow UI, `gcloud composer` CLI, and the GCS bucket for deploying DAGs — you don't manage the underlying servers/executors directly.
 
 **Follow-ups:**
 - Which GCP resources make up a Composer environment?
@@ -492,5 +494,290 @@ Pass the run date through templated parameters, so reruns and backfills process 
 **Follow-ups:**
 - Should the Composer task wait for the Dataflow job to finish? What are the trade-offs?
 - How would you handle a Dataflow job that is still running when the DAG retries?
+
+**Difficulty:** Medium
+
+---
+
+### Q28: How would you move an Airflow 2 DAG to Airflow 3?
+
+**Answer:**
+For the list of what changed, see the [Airflow cheat sheet](../../06-cheat-sheets/airflow-concepts.md#what-changed-in-airflow-3-common-interview-topic). The migration itself:
+
+1. **Get onto the latest Airflow 2 (2.11) first** and clear its deprecation warnings.
+2. **Run the linter rules for Airflow 3:** `ruff check dags/ --select AIR3` flags removed and moved names, and `ruff check --fix` rewrites many of them.
+3. **Fix the usual breakages by hand:**
+
+   | Airflow 2 | Airflow 3 |
+   |---|---|
+   | `schedule_interval=` | `schedule=` |
+   | `{{ execution_date }}`, `{{ next_ds }}`, `{{ prev_ds }}` | `{{ logical_date }}`, `{{ data_interval_start }}`, `{{ data_interval_end }}` |
+   | `from airflow.decorators import dag, task` | `from airflow.sdk import dag, task` |
+   | `from airflow.operators.bash import BashOperator` | `from airflow.providers.standard.operators.bash import BashOperator` |
+   | `Dataset` | `Asset` |
+   | SubDAGs | TaskGroups |
+   | `sla=` and `sla_miss_callback` | Deadline Alerts |
+   | Tasks querying the metadata DB (`settings.Session`) | The REST API or Task SDK methods |
+
+4. **Check behavior that changed silently:**
+   - `catchup` now defaults to `False`.
+   - **Cron schedules no longer create data intervals by default** (`[scheduler] create_cron_data_intervals = False`). A cron string now means `CronTriggerTimetable`: the logical date is the run time, and `data_interval_start` equals `data_interval_end`. A daily DAG that loaded `{{ ds }}` as "yesterday" now gets today's date. Pass `schedule=CronDataIntervalTimetable("0 3 * * *", timezone="UTC")` (or change the setting) to keep Airflow 2 behavior.
+   - Asset-triggered or manual runs can have no `logical_date`, so templates that assume one will fail.
+5. **Test** every DAG with `dag.test()` or `airflow dags test` in an Airflow 3 environment before cutover.
+
+On **Managed Service for Apache Airflow** (formerly Cloud Composer), an Airflow 2 environment can't be upgraded to Airflow 3 in place. Create a new Airflow 3 environment, move variables, connections and DAGs, run both side by side, then switch over.
+
+**Follow-ups:**
+- Why does Airflow 3 stop tasks from talking to the metadata database directly?
+- How would you roll back if a migrated DAG misbehaves after cutover?
+
+**Difficulty:** Medium
+
+---
+
+### Q29: What is asset-aware scheduling in Airflow 3, and when do you use it instead of a time schedule?
+
+**Answer:**
+An **asset** is a named piece of data, such as a table or a file path. A producer task lists the asset in its `outlets`. When the task succeeds, Airflow records an **asset event**, and any DAG scheduled on that asset is queued.
+
+```python
+from airflow.sdk import Asset, dag, task
+
+orders = Asset("bigquery://my-project/freshcart/orders")
+customers = Asset("bigquery://my-project/freshcart/customers")
+
+
+@dag(schedule=(orders & customers), catchup=False)   # run once both have new events
+def build_customer_mart():
+    @task
+    def build():
+        ...
+
+    build()
+
+
+build_customer_mart()
+```
+
+- Combine assets with `&` (all) and `|` (any), or mix with time using `AssetOrTimeSchedule`.
+- The `@asset` decorator defines a one-task DAG that produces an asset, which is handy for simple "build this table" jobs.
+- Producers can attach metadata to the event (`Metadata(asset, {"row_count": 1200})`), and consumers can read it from `triggering_asset_events`.
+
+Use assets when a DAG should run **because its input data changed**, not at a guessed time. It replaces fragile `ExternalTaskSensor` chains where producer and consumer schedules must line up.
+
+Limits: the asset is just a name to Airflow. It doesn't check the table really changed, and an update made outside Airflow isn't seen unless you post an asset event through the API or use an asset watcher.
+
+**Follow-ups:**
+- What happens if the producer updates the asset three times before the consumer runs?
+- How do asset aliases help when the table name is only known at runtime?
+
+**Difficulty:** Medium
+
+---
+
+### Q30: How can an Airflow 3 DAG start from an external event, such as a Pub/Sub message, without a sensor?
+
+**Answer:**
+Use **event-driven scheduling**: attach an `AssetWatcher` to an asset. The watcher wraps an event trigger that the **triggerer** runs continuously. When a message arrives, Airflow creates an asset event, and DAGs scheduled on that asset are queued.
+
+```python
+from airflow.providers.common.messaging.triggers.msg_queue import MessageQueueTrigger
+from airflow.sdk import Asset, AssetWatcher, dag, task
+
+trigger = MessageQueueTrigger(
+    scheme="google+pubsub",
+    project_id="my-project",
+    subscription="landing-file-events",
+    max_messages=10,
+    ack_messages=True,
+    gcp_conn_id="google_cloud_default",
+    return_immediately=False,           # avoids the deprecated pull option
+)
+landing_files = Asset("landing_file_events", watchers=[AssetWatcher(name="pubsub_watcher", trigger=trigger)])
+
+
+@dag(schedule=[landing_files])
+def process_landing_file():
+    @task
+    def handle(**context):
+        for event in context["triggering_asset_events"][landing_files]:
+            print(event.extra)          # message details
+
+    handle()
+
+
+process_landing_file()
+```
+
+Compared with a sensor, nothing holds a worker slot while waiting, and there's no polling schedule to tune. Each message can start a run quickly. The `google+pubsub` scheme needs the Google and common-messaging provider packages. Other backends include Kafka, Amazon SQS and Azure Service Bus, through the same `MessageQueueTrigger`.
+
+Things to watch: high message volume creates many runs (batch events upstream, or set `max_active_runs`), and the triggerer must stay healthy because it does the listening.
+
+**Follow-ups:**
+- Why must the watcher's trigger be an event trigger rather than any deferrable trigger?
+- How would you push events into Airflow from a system that can only call an HTTP API?
+
+**Difficulty:** Hard
+
+---
+
+### Q31: What is DAG versioning in Airflow 3, and what does it change for running DAG runs?
+
+**Answer:**
+Airflow 3 keeps a **version of each DAG's structure** every time it changes. The UI shows which version each run used, so the graph and code for an old run look the way they did when it ran, not like today's file.
+
+Where the code comes from is set by a **DAG bundle**:
+- **Versioned bundles** (for example `GitDagBundle`, pinned to a commit): a run uses the **same code version from start to finish**, even if someone deploys mid-run. Clearing an old task can rerun it on its original version or on the latest one.
+- **Non-versioned bundles** (`LocalDagBundle`, a plain DAGs folder like a bucket synced into the environment): history of the DAG's structure is still kept, but tasks run whatever code is on disk when they start.
+
+Why interviewers ask: in Airflow 2, deploying a change while a long run was in progress could mix old and new task code in one run, and the UI showed only the latest graph. Versioning makes runs reproducible and auditing easier.
+
+**Follow-ups:**
+- When would you rerun a failed task on the latest version instead of the original one?
+- How would you set up a Git DAG bundle with several repositories?
+
+**Difficulty:** Medium
+
+---
+
+### Q32: How do backfills work in Airflow 3?
+
+**Answer:**
+Backfills are now run by the **scheduler** (in Airflow 2 the CLI command ran them in your terminal session). You can start one from the UI, the REST API or the CLI, and it shows up with its runs in the UI.
+
+```bash
+airflow backfill create --dag-id load_orders \
+  --from-date 2026-11-01 --to-date 2026-11-30 \
+  --reprocess-behavior failed \
+  --max-active-runs 3 \
+  --dry-run                      # list the dates first, then rerun without it
+```
+
+| Option | Meaning |
+|---|---|
+| `--reprocess-behavior none` (default) | Only create runs for dates that have no run yet |
+| `failed` | Also rerun dates whose run failed |
+| `completed` | Rerun every date in the range |
+| `--max-active-runs` | Concurrency for this backfill, separate from the DAG's own `max_active_runs` |
+| `--run-backwards` | Newest date first, so recent data is fixed sooner |
+
+For the general approach to reprocessing history, see [ETL concepts Q14](../data-warehousing/etl-concepts-interview-qa.md). A backfill is only safe if each run is **idempotent**: a run for a date must replace that date's data (overwrite a partition, or `MERGE` on a key), not append to it. Flag names changed between 3.x releases, so check `airflow backfill create --help` on your version.
+
+**Follow-ups:**
+- How do you stop a backfill from overloading the source database?
+- What's the difference between a backfill and `catchup=True`?
+
+**Difficulty:** Medium
+
+---
+
+### Q33: What is human-in-the-loop in Airflow, and when would you use it in a data pipeline?
+
+**Answer:**
+Since Airflow 3.1, **human-in-the-loop (HITL) operators** pause a task until a person responds in the Airflow UI or through the API. While waiting, the task is **deferred**, so it doesn't hold a worker slot. They're in the standard provider (`airflow.providers.standard.operators.hitl`):
+
+| Operator | What the person does |
+|---|---|
+| `ApprovalOperator` | Approves or rejects. Reject skips downstream tasks |
+| `HITLBranchOperator` | Picks which downstream branch runs |
+| `HITLEntryOperator` | Fills in a form (parameters) used by later tasks |
+| `HITLOperator` | General version with your own options |
+
+```python
+from datetime import timedelta
+from airflow.providers.standard.operators.hitl import ApprovalOperator
+
+approve_publish = ApprovalOperator(
+    task_id="approve_publish",
+    subject="Publish the November revenue numbers?",
+    body="Row count and totals are in the validation task's logs.",
+    response_timeout=timedelta(hours=8),
+)
+validate >> approve_publish >> publish_to_finance
+```
+
+Good uses: approving a destructive or one-off step (dropping old data, a large backfill), signing off figures before they go to finance or regulators, and reviewing data-quality warnings that aren't clear failures.
+
+Keep it rare. Every approval step adds delay and needs an owner, so set `response_timeout` and decide what happens when nobody responds.
+
+**Follow-ups:**
+- What would you do when the reviewer doesn't respond before the timeout?
+- How would you notify the reviewer that a decision is waiting?
+
+**Difficulty:** Easy
+
+---
+
+### Q34: SLAs were removed in Airflow 3. How do you alert when a DAG run is late?
+
+**Answer:**
+Use **Deadline Alerts**. (Retries and Airflow 2 SLAs are covered in [Q25 in real-world-asked](../real-world-asked/gcp.md).) A deadline is a reference time plus an interval. If the run hasn't finished by then, Airflow calls your callback.
+
+```python
+from datetime import datetime, timedelta
+
+from airflow.sdk import AsyncCallback, DeadlineAlert, DeadlineReference, dag, task
+
+
+async def page_on_call(**kwargs):
+    print("load_orders is late")        # e.g. post to Slack or PagerDuty
+
+
+@dag(
+    schedule="0 5 * * *",
+    start_date=datetime(2026, 1, 1),
+    catchup=False,
+    deadline=DeadlineAlert(
+        reference=DeadlineReference.DAGRUN_QUEUED_AT,
+        interval=timedelta(hours=1),
+        callback=AsyncCallback(page_on_call),
+    ),
+)
+def load_orders():
+    @task
+    def load():
+        ...
+
+    load()
+
+
+load_orders()
+```
+
+Reference points include when the run was queued (`DAGRUN_QUEUED_AT`), its logical date (`DAGRUN_LOGICAL_DATE`), a fixed time (`FIXED_DATETIME`), and its average runtime over recent runs (`AVERAGE_RUNTIME`).
+
+Compared with the old SLAs, deadlines are set per DAG run rather than per task, can fire while the run is still going, and don't depend on the scheduler noticing a missed SLA. Async callbacks run in the triggerer; sync callbacks are supported from Airflow 3.2. The feature is still marked experimental, so pin your Airflow version and check the docs when upgrading.
+
+For a **data freshness** promise ("the table is updated by 06:00"), also monitor the table itself, since a DAG can finish on time and still load nothing.
+
+**Follow-ups:**
+- Why is "queued at" a better reference than logical date for a daily DAG?
+- How would you alert on the slowest task instead of the whole run?
+
+**Difficulty:** Medium
+
+---
+
+### Q35: How is Cloud Composer 3 (now Managed Service for Apache Airflow, Gen 3) different from Composer 2?
+
+**Answer:**
+Google renamed Cloud Composer to **Managed Service for Apache Airflow** in 2026, and the generations are now called Gen 1, 2 and 3. The `gcloud composer` commands and APIs keep the old name.
+
+| | Composer 2 | Composer 3 (Gen 3) |
+|---|---|---|
+| Where Airflow runs | A GKE Autopilot cluster **in your project** | Google-managed infrastructure; **no cluster in your project** to manage or upgrade |
+| Networking | Choose VPC-native settings, IP ranges, private or public environment | Simpler: attach the environment to your VPC network, or not, and change it later |
+| Pricing | Compute SKUs plus environment fees | **DCU-hours** (Data Compute Units for the resources provisioned) plus database storage |
+| Upgrades | Composer and Airflow versions tied to the cluster | Auto-upgrades of the infrastructure; you pick the Airflow build |
+| Airflow 3 | Not supported | Supported (Airflow 2 is still the default build) |
+| DAG processor | Inside the scheduler | Separate DAG processor component you can scale |
+
+Unchanged: DAGs still deploy to the environment's Cloud Storage bucket, and logs and metrics go to Cloud Logging and Monitoring.
+
+Moving from Gen 2 to Gen 3 is a migration to a new environment (snapshots or a migration script), not an in-place upgrade.
+
+**Follow-ups:**
+- What would you check before migrating a private Composer 2 environment to Gen 3?
+- How do you estimate the cost of a Gen 3 environment?
 
 **Difficulty:** Medium

@@ -230,7 +230,7 @@ my_dbt_project/
 1. **Git workflow:** feature branch → pull request → review.
 2. **CI on the pull request:** run `dbt build` against a temporary CI schema. With **slim CI**, build only changed models and their children: `dbt build --select state:modified+ --defer --state prod-artifacts/`.
 3. **Merge to main** → deploy: production runs use the `prod` target.
-4. **Orchestration:** dbt Cloud jobs, or Cloud Composer / Airflow (e.g. `BashOperator` or Cosmos running `dbt build`), scheduled after ingestion finishes.
+4. **Orchestration:** dbt Cloud jobs, or Cloud Composer (now Managed Service for Apache Airflow) / Airflow (e.g. `BashOperator` or Cosmos running `dbt build`), scheduled after ingestion finishes.
 5. **Monitoring:** test failures, run results (`run_results.json`), source freshness, and alerts.
 
 **Follow-ups:**

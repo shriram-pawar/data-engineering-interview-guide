@@ -72,7 +72,7 @@ bq query --use_legacy_sql=false --schedule='every 24 hours' \
   --replace=true \
   'SELECT ... '  # or reference a saved query
 ```
-For anything needing conditional logic/dependencies on other systems, trigger this from **Cloud Composer** instead (`BigQueryInsertJobOperator`).
+For anything needing conditional logic/dependencies on other systems, trigger this from **Cloud Composer** (now Managed Service for Apache Airflow) instead (`BigQueryInsertJobOperator`).
 
 ---
 

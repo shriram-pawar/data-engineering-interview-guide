@@ -31,7 +31,7 @@ Each notebook has the problem text, an empty solution cell and a **check** cell 
 - **Interviewing for a GCP or BigQuery role:** also use the **BigQuery sandbox**. BigQuery syntax differs in places (`QUALIFY`, `UNNEST`, date functions, `PIVOT`), and interviewers notice. The sandbox also lets you query Google's large public datasets.
 - **Python coding rounds:** **Colab**. Open the Python notebook with the badge above and you're coding in under a minute.
 - **PySpark coding rounds:** **Colab** for quick drills on small DataFrames. Use **Databricks Free Edition** when you're targeting Databricks roles and want to practice in a real workspace (notebooks, Unity Catalog, SQL warehouse, jobs).
-- **Airflow or Cloud Composer questions:** run **Airflow locally in Docker**. It's the only option here that needs a reasonably powerful laptop (Docker needs at least 4 GB of memory).
+- **Airflow or Cloud Composer (now Managed Service for Apache Airflow) questions:** run **Airflow locally in Docker**. It's the only option here that needs a reasonably powerful laptop (Docker needs at least 4 GB of memory).
 - **Low on time:** DuckDB in the browser and Colab need no setup beyond a Google account for Colab.
 
 ## What each guide covers
